@@ -85,4 +85,5 @@ export default function HorizontalNewsCarousel({
       </motion.div>
     </div>
   );
+  
 }

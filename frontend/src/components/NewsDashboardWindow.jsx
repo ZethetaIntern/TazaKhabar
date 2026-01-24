@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useSpring } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import BlurText from "./BlurText";
 import { supabase } from "../lib/supabase";
@@ -12,83 +12,107 @@ export default function NewsDashboardWindow() {
   const [loading, setLoading] = useState(true);
 
   /* ======================
-     FETCH FROM SUPABASE
+     FETCH DATA
   ====================== */
   useEffect(() => {
+    let isMounted = true;
+
     const fetchNews = async () => {
-      /* STEP 1: Emerging titles */
-      const { data: emerging, error } = await supabase
-        .from("emerging_news")
-        .select("title, topic_id, power_score, emergence_flag")
-        .in("emergence_flag", ["viral_emerging", "emerging"])
-        .order("power_score", { ascending: false })
-        .limit(30);
-  
-      if (error) {
-        console.error("Emerging fetch error", error);
-        return;
-      }
-  
-      const titles = emerging.map(e => e.title);
-  
-      /* STEP 2: Article text */
-      const { data: articles, error: articleError } = await supabase
-        .from("news_articles")
-        .select("title, text")
-        .in("title", titles);
-  
-      if (articleError) {
-        console.error("Article fetch error", articleError);
-        return;
-      }
-  
-      /* STEP 3: Merge */
-      const formatted = emerging.map(item => {
-        const article = articles.find(a => a.title === item.title);
-  
-        return {
-          id: item.title,
+      try {
+        const { data: emergingFiltered } = await supabase
+          .from("emerging_news")
+          .select("content_hash, title, topic_id, source, emergence_flag")
+          .in("emergence_flag", [
+            "viral_emerging",
+            "emerging",
+            "viral_social_only",
+            "social_only"
+          ]);
+
+        const emerging =
+          Array.isArray(emergingFiltered) && emergingFiltered.length > 0
+            ? emergingFiltered
+            : (
+                await supabase
+                  .from("emerging_news")
+                  .select("content_hash, title, topic_id, source, emergence_flag")
+              ).data;
+
+        if (!Array.isArray(emerging) || emerging.length === 0) {
+          setLoading(false);
+          return;
+        }
+
+        const normalized = emerging.map(e => ({
+          ...e,
+          topic_id: Number(e.topic_id)
+        }));
+
+        const contentHashes = normalized.map(e => e.content_hash);
+        const topicIds = [...new Set(normalized.map(e => e.topic_id))];
+
+        const { data: articles } = await supabase
+          .from("news_articles")
+          .select("content_hash, text, url")
+          .in("content_hash", contentHashes);
+
+        const { data: topics } = await supabase
+          .from("topic_metadata")
+          .select("topic_id, label")
+          .in("topic_id", topicIds);
+
+        const articleMap = new Map(
+          (articles || []).map(a => [a.content_hash, a])
+        );
+
+        const topicMap = new Map(
+          (topics || []).map(t => [Number(t.topic_id), t.label])
+        );
+
+        const formatted = normalized.map(item => ({
+          id: item.content_hash,
           title: item.title,
-          summary: article
-            ? article.text.slice(0, 350) + "..."
-            : "Article text not available",
-          categories: [
-            `Topic ${item.topic_id}`,
-            item.emergence_flag
-          ],
-          fullText: article?.text || ""
-        };
-      });
-  
-      setNews(formatted);
-      setSelected(formatted[0]);
-      setLoading(false);
+          text: articleMap.get(item.content_hash)?.text || "",
+          url: articleMap.get(item.content_hash)?.url || "",
+          topic_label: topicMap.get(item.topic_id) || "Unknown Topic",
+          emergenceFlag: item.emergence_flag,
+          source: item.source
+        }));
+
+        if (isMounted) {
+          setNews(formatted);
+          setSelected(formatted[0]);
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error("fetchNews error:", err);
+        setLoading(false);
+      }
     };
-  
+
     fetchNews();
+    return () => (isMounted = false);
   }, []);
-  
 
   /* ======================
-     SCROLL ANIMATION
+     SCROLL ZOOM (FIXED & LOCKED)
   ====================== */
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 80%", "start 30%"]
+    offset: ["start 95%", "start 50%"]
   });
 
-  const rawScale = useTransform(scrollYProgress, [0, 1], [0.75, 0.96]);
-  const scale = useSpring(rawScale, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.9
-  });
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0.85, 1]
+  );
 
-  const rawY = useTransform(scrollYProgress, [0, 1], [120, 0]);
-  const y = useSpring(rawY, {
-    stiffness: 120,
-    damping: 28
-  });
+  const y = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [80, 0]
+  );
 
   /* ======================
      FILTER
@@ -97,9 +121,6 @@ export default function NewsDashboardWindow() {
     n.title.toLowerCase().includes(query.toLowerCase())
   );
 
-  /* ======================
-     LOADING STATE
-  ====================== */
   if (loading || !selected) {
     return (
       <div className="text-white text-center mt-40">
@@ -115,32 +136,9 @@ export default function NewsDashboardWindow() {
     <motion.section
       ref={ref}
       style={{ scale, y }}
-      className="
-        relative mx-auto
-        mt-32 mb-64
-        w-[96%] max-w-[92rem]
-        rounded-[38px]
-        overflow-hidden
-        will-change-transform
-      "
+      className="relative mx-auto mt-32 mb-64 w-[96%] max-w-[92rem] rounded-[38px]"
     >
-      {/* ⭐ BORDER */}
-      <div className="absolute inset-0 rounded-[38px] p-[2px]">
-        <div className="
-          absolute inset-0 rounded-[38px]
-          bg-[conic-gradient(from_180deg_at_50%_50%,
-            rgba(99,102,241,0.9),
-            rgba(56,189,248,0.85),
-            rgba(236,72,153,0.9),
-            rgba(99,102,241,0.9)
-          )]
-          animate-spin-slow
-        " />
-        <div className="absolute inset-[2px] rounded-[36px] bg-black" />
-      </div>
-
-      {/* CONTENT */}
-      <div className="relative z-10 bg-black rounded-[36px]">
+      <div className="relative bg-black rounded-[36px] border border-white/10">
 
         {/* HEADER */}
         <div className="px-16 py-12 border-b border-white/10">
@@ -152,85 +150,96 @@ export default function NewsDashboardWindow() {
             className="text-3xl font-semibold text-white"
           />
 
-          <p className="text-sm text-white/50 mt-3">
-            Emerging narratives extracted from global news
-          </p>
-
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search emerging news…"
-            className="
-              mt-6 w-full max-w-xl
-              rounded-xl bg-white/5
-              border border-white/10
-              px-5 py-3 text-sm text-white
-              placeholder:text-white/40
-              focus:outline-none focus:border-white/30
-            "
+            className="mt-6 w-full max-w-xl rounded-xl bg-white/5 border border-white/10 px-5 py-3 text-sm text-white outline-none"
           />
         </div>
 
-        {/* BODY */}
-        <div className="grid xl:grid-cols-3 gap-14 px-16 py-14">
+        <div className="grid xl:grid-cols-3 gap-8 px-16 py-10">
 
-          {/* LEFT LIST */}
-          <div className="space-y-4">
-            {filteredNews.map(item => (
+          {/* LEFT LIST - SCROLLABLE */}
+          <div className="space-y-3 max-h-[600px] overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+            {filteredNews.map((item, idx) => (
               <button
                 key={item.id}
                 onClick={() => setSelected(item)}
-                className={`
-                  w-full text-left rounded-2xl px-6 py-5
-                  border transition-all
+                className={`w-full text-left rounded-xl px-5 py-4 border transition
                   ${
                     selected.id === item.id
-                      ? "bg-white/10 border-white/30 scale-[1.02]"
+                      ? "bg-white/10 border-white/30"
                       : "bg-white/5 border-white/10 hover:bg-white/10"
-                  }
-                `}
+                  }`}
               >
-                <p className="text-sm text-white font-medium">
-                  {item.title}
-                </p>
+                <div className="flex items-start gap-3">
+                  <span className="text-xs text-white/40 mt-0.5 flex-shrink-0">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-sm text-white line-clamp-2">{item.title}</span>
+                </div>
               </button>
             ))}
           </div>
 
-          {/* RIGHT DETAILS */}
-          <div className="xl:col-span-2 space-y-8">
-            <BlurText
-              key={selected.title}
-              text={selected.title}
-              animateBy="words"
-              direction="top"
-              delay={50}
-              className="text-2xl font-semibold text-white"
-            />
+          {/* RIGHT DETAIL - SCROLLABLE */}
+          <div className="xl:col-span-2 max-h-[600px] overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+            <div className="space-y-6">
+              <BlurText
+                text={selected.title}
+                animateBy="words"
+                direction="top"
+                delay={40}
+                className="text-2xl font-semibold text-white"
+              />
 
-            <p className="text-white/60 max-w-2xl">
-              {selected.summary}
-            </p>
-
-            <div className="flex flex-wrap gap-3">
-              {selected.categories.map(cat => (
-                <span
-                  key={cat}
-                  className="
-                    px-4 py-2 rounded-full
-                    bg-white/5 border border-white/10
-                    text-xs text-white/70
-                  "
-                >
-                  {cat}
+              <div className="flex flex-wrap gap-2">
+                <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white/80">
+                  {selected.topic_label}
                 </span>
-              ))}
+                <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white/80">
+                  {selected.emergenceFlag}
+                </span>
+                <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white/80">
+                  {selected.source}
+                </span>
+              </div>
+
+              <p className="text-white/70 leading-relaxed text-sm">
+                {selected.text || "No description available."}
+              </p>
+
+              {selected.url && (
+                <a
+                  href={selected.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block px-6 py-3 rounded-xl bg-white/10 border border-white/20 text-sm text-white hover:bg-white/20 transition"
+                >
+                  Read Full Article →
+                </a>
+              )}
             </div>
           </div>
-
         </div>
       </div>
+
+      <style jsx>{`
+        .scrollbar-thin::-webkit-scrollbar {
+          width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.2);
+          border-radius: 3px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+      `}</style>
     </motion.section>
   );
 }
-    
