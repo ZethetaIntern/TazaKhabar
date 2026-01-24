@@ -13045,3 +13045,295 @@ Pipeline completed in 30.7s
 2026-01-24 23:22:14,877 [INFO] bertopic_service:   - Emerging topics: 5
 2026-01-24 23:22:14,877 [INFO] __main__: >>> AUTOMATED HOURLY PIPELINE CYCLE COMPLETE
 2026-01-24 23:22:32,966 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:22:32] "[33mGET /topics/emerging/debug HTTP/1.1[0m" 404 -
+2026-01-24 23:23:55,646 [INFO] __main__: ============================================================
+2026-01-24 23:23:55,647 [INFO] __main__: Narrative Intelligence API Server v3.0
+2026-01-24 23:23:55,647 [INFO] __main__: Autonomous narrative discovery with Gemini AI
+2026-01-24 23:23:55,647 [INFO] __main__: Starting server on 0.0.0.0:5000
+2026-01-24 23:23:55,647 [INFO] __main__: Debug mode: False
+2026-01-24 23:23:55,647 [INFO] __main__: ============================================================
+2026-01-24 23:23:55,649 [INFO] __main__: Automation scheduler started (Interval: 3600s)
+2026-01-24 23:23:55,680 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.130.121.52:5000
+2026-01-24 23:23:55,681 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-01-24 23:24:05,650 [INFO] __main__: >>> STARTING AUTOMATED HOURLY PIPELINE CYCLE
+2026-01-24 23:24:05,657 [INFO] collect_news: ======================================================================
+2026-01-24 23:24:05,657 [INFO] collect_news: UNBIASED NARRATIVE DETECTION - Data Ingestion
+2026-01-24 23:24:05,657 [INFO] collect_news: Strategy: Broad collection, let clustering discover narratives
+2026-01-24 23:24:05,657 [INFO] collect_news: ======================================================================
+2026-01-24 23:24:05,658 [INFO] collect_news: Fetching from newsdata.io (3 countries, UNFILTERED)
+2026-01-24 23:24:07,365 [INFO] collect_news:   ✓ us: 10 articles
+2026-01-24 23:24:09,034 [INFO] collect_news:   ✓ in: 10 articles
+2026-01-24 23:24:10,700 [INFO] collect_news:   ✓ gb: 10 articles
+2026-01-24 23:24:10,701 [INFO] collect_news: newsdata.io total: 30 articles
+2026-01-24 23:24:10,701 [INFO] collect_news: Source complete. Uploading 29 new articles to Supabase...
+2026-01-24 23:24:11,130 [INFO] supabase_client: Supabase client initialized
+2026-01-24 23:24:12,107 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22timestamp%22%2C%22language%22%2C%22upvotes%22%2C%22entities%22%2C%22quality_score%22%2C%22country%22%2C%22ingestion_time%22%2C%22word_count%22%2C%22publisher%22%2C%22source%22%2C%22text%22%2C%22num_comments%22%2C%22description%22%2C%22content_hash%22%2C%22is_embedded%22%2C%22url%22%2C%22url_hash%22%2C%22title%22%2C%22source_type%22 "HTTP/2 201 Created"
+2026-01-24 23:24:12,113 [INFO] supabase_client: Successfully upserted 29 articles to Supabase
+2026-01-24 23:24:12,115 [INFO] collect_news: Fetching from NewsAPI (UNFILTERED, quality sources only)
+2026-01-24 23:24:13,770 [INFO] collect_news:   ✓ sources: 97 articles
+2026-01-24 23:24:15,140 [INFO] collect_news:   ✓ domains: 100 articles
+2026-01-24 23:24:15,141 [INFO] collect_news: NewsAPI total: 197 articles
+2026-01-24 23:24:15,142 [INFO] collect_news: Source complete. Uploading 185 new articles to Supabase...
+2026-01-24 23:24:15,399 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22timestamp%22%2C%22language%22%2C%22upvotes%22%2C%22entities%22%2C%22quality_score%22%2C%22country%22%2C%22ingestion_time%22%2C%22word_count%22%2C%22publisher%22%2C%22source%22%2C%22text%22%2C%22num_comments%22%2C%22description%22%2C%22content_hash%22%2C%22is_embedded%22%2C%22url%22%2C%22url_hash%22%2C%22title%22%2C%22source_type%22 "HTTP/2 200 OK"
+2026-01-24 23:24:15,453 [INFO] supabase_client: Successfully upserted 185 articles to Supabase
+2026-01-24 23:24:15,453 [INFO] collect_news: Fetching from Reddit (5 subreddits, UNFILTERED)
+2026-01-24 23:24:18,383 [INFO] collect_news:   ✓ r/Silverbugs: 20 posts
+2026-01-24 23:24:20,707 [INFO] collect_news:   ✓ r/WallStreetSilver: 17 posts
+2026-01-24 23:24:22,699 [INFO] collect_news:   ✓ r/investing: 14 posts
+2026-01-24 23:24:24,997 [INFO] collect_news:   ✓ r/stocks: 34 posts
+2026-01-24 23:24:27,402 [INFO] collect_news:   ✓ r/economy: 18 posts
+2026-01-24 23:24:27,403 [INFO] collect_news: Reddit total: 103 posts
+2026-01-24 23:24:27,403 [INFO] collect_news: Source complete. Uploading 103 new articles to Supabase...
+2026-01-24 23:24:28,486 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22timestamp%22%2C%22language%22%2C%22upvotes%22%2C%22entities%22%2C%22quality_score%22%2C%22country%22%2C%22ingestion_time%22%2C%22word_count%22%2C%22publisher%22%2C%22source%22%2C%22text%22%2C%22num_comments%22%2C%22description%22%2C%22content_hash%22%2C%22is_embedded%22%2C%22url%22%2C%22url_hash%22%2C%22title%22%2C%22source_type%22 "HTTP/2 201 Created"
+2026-01-24 23:24:28,525 [INFO] supabase_client: Successfully upserted 103 articles to Supabase
+2026-01-24 23:24:28,525 [INFO] collect_news: Fetching from GDELT (last 24h, UNFILTERED)
+2026-01-24 23:24:37,447 [INFO] collect_news: GDELT total: 96 articles
+2026-01-24 23:24:37,449 [INFO] collect_news: Source complete. Uploading 94 new articles to Supabase...
+2026-01-24 23:24:38,137 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22timestamp%22%2C%22language%22%2C%22upvotes%22%2C%22entities%22%2C%22quality_score%22%2C%22country%22%2C%22ingestion_time%22%2C%22word_count%22%2C%22publisher%22%2C%22source%22%2C%22text%22%2C%22num_comments%22%2C%22description%22%2C%22content_hash%22%2C%22is_embedded%22%2C%22url%22%2C%22url_hash%22%2C%22title%22%2C%22source_type%22 "HTTP/2 200 OK"
+2026-01-24 23:24:38,168 [INFO] supabase_client: Successfully upserted 94 articles to Supabase
+2026-01-24 23:24:38,386 [INFO] collect_news: Loaded 1552 existing articles
+2026-01-24 23:24:38,452 [INFO] collect_news: Stored 1577 articles (+25 new)
+2026-01-24 23:24:38,452 [INFO] collect_news: 
+✓ Corpus Statistics (UNBIASED COLLECTION):
+2026-01-24 23:24:38,452 [INFO] collect_news:   Total articles: 1577
+2026-01-24 23:24:38,452 [INFO] collect_news:   Added this run: 25
+2026-01-24 23:24:38,453 [INFO] collect_news: 
+  Top publishers:
+2026-01-24 23:24:38,453 [INFO] collect_news:     BBC News: 299
+2026-01-24 23:24:38,453 [INFO] collect_news:     gdelt: 247
+2026-01-24 23:24:38,453 [INFO] collect_news:     google: 74
+2026-01-24 23:24:38,453 [INFO] collect_news:     yahoo: 72
+2026-01-24 23:24:38,453 [INFO] collect_news:     Al Jazeera English: 42
+2026-01-24 23:24:38,453 [INFO] collect_news:     toi: 41
+2026-01-24 23:24:38,453 [INFO] collect_news:     r/stocks: 37
+2026-01-24 23:24:38,454 [INFO] collect_news:     hindustantimes: 34
+2026-01-24 23:24:38,454 [INFO] collect_news:     dailymailuk: 26
+2026-01-24 23:24:38,454 [INFO] collect_news:     r/Silverbugs: 24
+2026-01-24 23:24:38,454 [INFO] collect_news: 
+  Geographic coverage:
+2026-01-24 23:24:38,454 [INFO] collect_news:     : 809
+2026-01-24 23:24:38,454 [INFO] collect_news:     us: 256
+2026-01-24 23:24:38,454 [INFO] collect_news:     in: 211
+2026-01-24 23:24:38,454 [INFO] collect_news:     gb: 162
+2026-01-24 23:24:38,454 [INFO] collect_news:     au: 99
+2026-01-24 23:24:38,454 [INFO] collect_news:     cn: 28
+2026-01-24 23:24:38,454 [INFO] collect_news:     de: 12
+2026-01-24 23:24:38,455 [INFO] collect_news: 
+Pipeline completed in 32.8s
+2026-01-24 23:24:38,455 [INFO] collect_news: Summary: 426 total fetched -> 411 unique -> 411 saved to DB
+2026-01-24 23:24:38,455 [INFO] collect_news: ======================================================================
+2026-01-24 23:24:38,456 [INFO] bertopic_service: Fetching articles from Supabase...
+2026-01-24 23:24:38,664 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=%2A&limit=500 "HTTP/2 200 OK"
+2026-01-24 23:24:38,872 [INFO] bertopic_service: ✓ Fetched 500 articles
+2026-01-24 23:24:38,872 [INFO] bertopic_service: Generating embeddings on-the-fly...
+2026-01-24 23:24:38,872 [INFO] bertopic_service:   Using device: cpu
+2026-01-24 23:24:38,874 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 23:24:48,932 [INFO] bertopic_service: ✓ Generated 500 embeddings
+2026-01-24 23:24:48,933 [INFO] bertopic_service: Starting BERTopic on 500 articles...
+2026-01-24 23:24:48,933 [INFO] bertopic_service: Building model for 500 documents...
+2026-01-24 23:24:48,933 [INFO] bertopic_service:   - UMAP neighbors: 12
+2026-01-24 23:24:48,933 [INFO] bertopic_service:   - UMAP components: 5
+2026-01-24 23:24:48,934 [INFO] bertopic_service:   - Min cluster size: 5
+2026-01-24 23:24:48,934 [INFO] bertopic_service:   - Min samples: 3
+2026-01-24 23:24:48,934 [INFO] bertopic_service:   - Vectorizer min_df: 3, max_df: 0.9
+2026-01-24 23:24:48,935 [INFO] bertopic_service: Fitting BERTopic model...
+2026-01-24 23:24:59,190 [INFO] bertopic_service: Found 37 topics
+2026-01-24 23:24:59,191 [INFO] bertopic_service: Generating topic labels (Gemini AI + Keywords)...
+2026-01-24 23:24:59,192 [INFO] bertopic_service:   Topic -1: Outliers (Diverse Topics)
+2026-01-24 23:25:00,290 [INFO] bertopic_service:   ✓ Gemini labeled Topic 0: Wall Street Stock Market Performance
+2026-01-24 23:25:00,290 [INFO] bertopic_service:   Topic 0: Wall Street Stock Market Performance
+2026-01-24 23:25:01,047 [INFO] bertopic_service:   ✓ Gemini labeled Topic 1: Tech & Youth Safety Concerns
+2026-01-24 23:25:01,048 [INFO] bertopic_service:   Topic 1: Tech & Youth Safety Concerns
+2026-01-24 23:25:02,142 [INFO] bertopic_service:   ✓ Gemini labeled Topic 2: Trump's Trade Wars and Global Friction
+2026-01-24 23:25:02,142 [INFO] bertopic_service:   Topic 2: Trump's Trade Wars and Global Friction
+2026-01-24 23:25:03,020 [INFO] bertopic_service:   ✓ Gemini labeled Topic 3: India: Progress and Development Initiatives
+2026-01-24 23:25:03,021 [INFO] bertopic_service:   Topic 3: India: Progress and Development Initiatives
+2026-01-24 23:25:03,797 [INFO] bertopic_service:   ✓ Gemini labeled Topic 4: BBC Sport: Local Football Focus
+2026-01-24 23:25:03,797 [INFO] bertopic_service:   Topic 4: BBC Sport: Local Football Focus
+2026-01-24 23:25:04,588 [INFO] bertopic_service:   ✓ Gemini labeled Topic 5: Italian Soccer and Local News
+2026-01-24 23:25:04,588 [INFO] bertopic_service:   Topic 5: Italian Soccer and Local News
+2026-01-24 23:25:05,687 [INFO] bertopic_service:   ✓ Gemini labeled Topic 6: BBC World Service News Bulletins
+2026-01-24 23:25:05,688 [INFO] bertopic_service:   Topic 6: BBC World Service News Bulletins
+2026-01-24 23:25:06,456 [INFO] bertopic_service:   ✓ Gemini labeled Topic 7: Thursday: Tragic Accidents & Deaths
+2026-01-24 23:25:06,456 [INFO] bertopic_service:   Topic 7: Thursday: Tragic Accidents & Deaths
+2026-01-24 23:25:07,332 [INFO] bertopic_service:   ✓ Gemini labeled Topic 8: Health, Benefits, and Financial Strain
+2026-01-24 23:25:07,333 [INFO] bertopic_service:   Topic 8: Health, Benefits, and Financial Strain
+2026-01-24 23:25:08,096 [INFO] bertopic_service:   ✓ Gemini labeled Topic 9: England Football Transfers and Signings
+2026-01-24 23:25:08,096 [INFO] bertopic_service:   Topic 9: England Football Transfers and Signings
+2026-01-24 23:25:09,188 [INFO] bertopic_service:   ✓ Gemini labeled Topic 10: Tennis: Sinner, Alcaraz Dominate 2026
+2026-01-24 23:25:09,189 [INFO] bertopic_service:   Topic 10: Tennis: Sinner, Alcaraz Dominate 2026
+2026-01-24 23:25:10,064 [INFO] bertopic_service:   ✓ Gemini labeled Topic 11: Silver Stacking Boom and Prices
+2026-01-24 23:25:10,064 [INFO] bertopic_service:   Topic 11: Silver Stacking Boom and Prices
+2026-01-24 23:25:10,827 [INFO] bertopic_service:   ✓ Gemini labeled Topic 12: Extreme Cold Weather Threatens Regions
+2026-01-24 23:25:10,827 [INFO] bertopic_service:   Topic 12: Extreme Cold Weather Threatens Regions
+2026-01-24 23:25:11,702 [INFO] bertopic_service:   ✓ Gemini labeled Topic 13: Ukraine War: Trilateral Talks & Attacks
+2026-01-24 23:25:11,703 [INFO] bertopic_service:   Topic 13: Ukraine War: Trilateral Talks & Attacks
+2026-01-24 23:25:12,473 [INFO] bertopic_service:   ✓ Gemini labeled Topic 14: 2026 Elections, Political Shifts, Tests
+2026-01-24 23:25:12,473 [INFO] bertopic_service:   Topic 14: 2026 Elections, Political Shifts, Tests
+2026-01-24 23:25:13,346 [INFO] bertopic_service:   ✓ Gemini labeled Topic 15: Future NBA and basketball highlights
+2026-01-24 23:25:13,347 [INFO] bertopic_service:   Topic 15: Future NBA and basketball highlights
+2026-01-24 23:25:14,109 [INFO] bertopic_service:   ✓ Gemini labeled Topic 16: Miscellaneous Trending News and Reviews
+2026-01-24 23:25:14,110 [INFO] bertopic_service:   Topic 16: Miscellaneous Trending News and Reviews
+2026-01-24 23:25:14,988 [INFO] bertopic_service:   ✓ Gemini labeled Topic 17: Manchester United & Williams News
+2026-01-24 23:25:14,988 [INFO] bertopic_service:   Topic 17: Manchester United & Williams News
+2026-01-24 23:25:15,760 [INFO] bertopic_service:   ✓ Gemini labeled Topic 18: Birmingham & Midlands Local News
+2026-01-24 23:25:15,761 [INFO] bertopic_service:   Topic 18: Birmingham & Midlands Local News
+2026-01-24 23:25:16,524 [INFO] bertopic_service:   ✓ Gemini labeled Topic 19: Accusations and Arrests: High Profile Cases
+2026-01-24 23:25:16,524 [INFO] bertopic_service:   Topic 19: Accusations and Arrests: High Profile Cases
+2026-01-24 23:25:17,409 [INFO] bertopic_service:   ✓ Gemini labeled Topic 20: Sports Governance and Controversy
+2026-01-24 23:25:17,409 [INFO] bertopic_service:   Topic 20: Sports Governance and Controversy
+2026-01-24 23:25:18,190 [INFO] bertopic_service:   ✓ Gemini labeled Topic 21: Sports Figures' Discrimination & Abuse
+2026-01-24 23:25:18,191 [INFO] bertopic_service:   Topic 21: Sports Figures' Discrimination & Abuse
+2026-01-24 23:25:19,172 [INFO] bertopic_service:   ✓ Gemini labeled Topic 22: Anti-ICE Protest & Arrest Fallout
+2026-01-24 23:25:19,172 [INFO] bertopic_service:   Topic 22: Anti-ICE Protest & Arrest Fallout
+2026-01-24 23:25:20,151 [INFO] bertopic_service:   ✓ Gemini labeled Topic 23: England Sports Results and Penalties
+2026-01-24 23:25:20,151 [INFO] bertopic_service:   Topic 23: England Sports Results and Penalties
+2026-01-24 23:25:20,920 [INFO] bertopic_service:   ✓ Gemini labeled Topic 24: Silver/Gold Price Surge, Crisis Fears
+2026-01-24 23:25:20,921 [INFO] bertopic_service:   Topic 24: Silver/Gold Price Surge, Crisis Fears
+2026-01-24 23:25:21,788 [INFO] bertopic_service:   ✓ Gemini labeled Topic 25: Military Operations & Strategic Takeovers
+2026-01-24 23:25:21,788 [INFO] bertopic_service:   Topic 25: Military Operations & Strategic Takeovers
+2026-01-24 23:25:22,666 [INFO] bertopic_service:   ✓ Gemini labeled Topic 26: Trump: Foreign Policy Controversies
+2026-01-24 23:25:22,666 [INFO] bertopic_service:   Topic 26: Trump: Foreign Policy Controversies
+2026-01-24 23:25:23,538 [INFO] bertopic_service:   ✓ Gemini labeled Topic 27: Local Hunter Region Break-ins Investigation
+2026-01-24 23:25:23,540 [INFO] bertopic_service:   Topic 27: Local Hunter Region Break-ins Investigation
+2026-01-24 23:25:24,307 [INFO] bertopic_service:   ✓ Gemini labeled Topic 28: Trump Era Challenges Global Order
+2026-01-24 23:25:24,307 [INFO] bertopic_service:   Topic 28: Trump Era Challenges Global Order
+2026-01-24 23:25:25,203 [INFO] bertopic_service:   ✓ Gemini labeled Topic 29: Pension Funds Dump US Bonds
+2026-01-24 23:25:25,204 [INFO] bertopic_service:   Topic 29: Pension Funds Dump US Bonds
+2026-01-24 23:25:25,986 [INFO] bertopic_service:   ✓ Gemini labeled Topic 30: ICE Detainees Questionable, Court Records Show
+2026-01-24 23:25:25,987 [INFO] bertopic_service:   Topic 30: ICE Detainees Questionable, Court Records Show
+2026-01-24 23:25:26,757 [INFO] bertopic_service:   ✓ Gemini labeled Topic 31: Football Transfers and Team News
+2026-01-24 23:25:26,757 [INFO] bertopic_service:   Topic 31: Football Transfers and Team News
+2026-01-24 23:25:27,739 [INFO] bertopic_service:   ✓ Gemini labeled Topic 32: Military/Political Figures' Sex Abuse Cases
+2026-01-24 23:25:27,739 [INFO] bertopic_service:   Topic 32: Military/Political Figures' Sex Abuse Cases
+2026-01-24 23:25:28,706 [INFO] bertopic_service:   ✓ Gemini labeled Topic 33: Car crash injuries and legal action
+2026-01-24 23:25:28,707 [INFO] bertopic_service:   Topic 33: Car crash injuries and legal action
+2026-01-24 23:25:29,449 [INFO] bertopic_service:   ✓ Gemini labeled Topic 34: Celebrity Tributes and Events
+2026-01-24 23:25:29,451 [INFO] bertopic_service:   Topic 34: Celebrity Tributes and Events
+2026-01-24 23:25:30,286 [INFO] bertopic_service:   ✓ Gemini labeled Topic 35: Gaza: Trump's Development and Aid Plan
+2026-01-24 23:25:30,286 [INFO] bertopic_service:   Topic 35: Gaza: Trump's Development and Aid Plan
+2026-01-24 23:25:31,132 [INFO] bertopic_service:   ✓ Gemini labeled Topic 36: Procurement Scandals and Financial Misdeeds
+2026-01-24 23:25:31,133 [INFO] bertopic_service:   Topic 36: Procurement Scandals and Financial Misdeeds
+2026-01-24 23:25:31,133 [INFO] bertopic_service: Saving topic assignments and labels to Supabase...
+2026-01-24 23:25:33,678 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic%22%2C%22topic_confidence%22%2C%22content_hash%22%2C%22embedding%22%2C%22is_embedded%22 "HTTP/2 200 OK"
+2026-01-24 23:25:33,919 [INFO] supabase_client: Successfully updated 500 articles with topic data via bulk upsert
+2026-01-24 23:25:33,922 [INFO] bertopic_service: ✓ Topic assignments and labels saved to Supabase
+2026-01-24 23:25:33,922 [INFO] bertopic_service: Analyzing topic emergence patterns...
+2026-01-24 23:25:33,924 [INFO] bertopic_service: ✓ Found 7 emerging topics
+2026-01-24 23:25:33,966 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/topic_metadata?columns=%22articles_count%22%2C%22last_updated%22%2C%22power_score%22%2C%22institutional_volume%22%2C%22topic_id%22%2C%22emergence_flag%22%2C%22velocity%22%2C%22social_volume%22%2C%22summary%22%2C%22momentum%22%2C%22label%22 "HTTP/2 200 OK"
+2026-01-24 23:25:33,969 [INFO] supabase_client: Saved metadata for 37 topics
+2026-01-24 23:25:33,969 [INFO] bertopic_service: ✓ BERTopic Results:
+2026-01-24 23:25:33,970 [INFO] bertopic_service:   - Documents: 500
+2026-01-24 23:25:33,970 [INFO] bertopic_service:   - Topics found: 37
+2026-01-24 23:25:33,970 [INFO] bertopic_service:   - Outliers: 98 (19.6%)
+2026-01-24 23:25:33,970 [INFO] bertopic_service:   - Emerging topics: 7
+2026-01-24 23:25:33,971 [INFO] __main__: >>> AUTOMATED HOURLY PIPELINE CYCLE COMPLETE
+2026-01-24 23:26:08,734 [INFO] __main__: -> GET /topics/emerging
+2026-01-24 23:26:18,516 [INFO] __main__: <- GET /topics/emerging (9.78s)
+2026-01-24 23:26:18,518 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:26:18] "GET /topics/emerging HTTP/1.1" 200 -
+2026-01-24 23:26:32,209 [INFO] __main__: -> GET /topics
+2026-01-24 23:26:32,557 [INFO] __main__: <- GET /topics (0.35s)
+2026-01-24 23:26:32,557 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:26:32] "GET /topics HTTP/1.1" 200 -
+2026-01-24 23:26:43,646 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:26:43] "[31m[1mGET /topics/run HTTP/1.1[0m" 405 -
+2026-01-24 23:26:48,283 [INFO] __main__: -> POST /topics/run
+2026-01-24 23:26:48,284 [INFO] __main__: Starting background narrative discovery (limit=None)
+2026-01-24 23:26:48,290 [INFO] __main__: Starting background narrative discovery (limit=None)
+2026-01-24 23:26:48,291 [INFO] __main__: <- POST /topics/run (0.01s)
+2026-01-24 23:26:48,295 [INFO] bertopic_service: Fetching articles from Firebase...
+2026-01-24 23:26:48,297 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:26:48] "[35m[1mPOST /topics/run HTTP/1.1[0m" 202 -
+2026-01-24 23:26:48,957 [INFO] bertopic_service: ✓ Fetched 20 articles
+2026-01-24 23:26:48,958 [INFO] bertopic_service: Generating embeddings on-the-fly...
+2026-01-24 23:26:48,962 [INFO] bertopic_service:   Using device: cpu
+2026-01-24 23:26:49,057 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 23:26:56,887 [INFO] __main__: -> POST /topics/run
+2026-01-24 23:26:56,892 [INFO] __main__: <- POST /topics/run (0.01s)
+2026-01-24 23:26:56,898 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:26:56] "[31m[1mPOST /topics/run HTTP/1.1[0m" 429 -
+2026-01-24 23:26:57,535 [INFO] bertopic_service: ✓ Generated 20 embeddings
+2026-01-24 23:26:57,536 [INFO] bertopic_service: Starting BERTopic on 20 articles...
+2026-01-24 23:26:57,537 [INFO] bertopic_service: Building model for 20 documents...
+2026-01-24 23:26:57,537 [INFO] bertopic_service:   - UMAP neighbors: 5
+2026-01-24 23:26:57,537 [INFO] bertopic_service:   - UMAP components: 3
+2026-01-24 23:26:57,538 [INFO] bertopic_service:   - Min cluster size: 3
+2026-01-24 23:26:57,538 [INFO] bertopic_service:   - Min samples: 2
+2026-01-24 23:26:57,549 [INFO] bertopic_service:   - Vectorizer min_df: 1, max_df: 1.0
+2026-01-24 23:26:57,659 [INFO] bertopic_service: Fitting BERTopic model...
+2026-01-24 23:27:33,757 [INFO] __main__: -> GET /topics/emerging
+2026-01-24 23:27:37,849 [INFO] bertopic_service: Found 2 topics
+2026-01-24 23:27:37,849 [INFO] bertopic_service: Generating topic labels (Gemini AI + Keywords)...
+2026-01-24 23:27:38,983 [INFO] bertopic_service:   ✓ Gemini labeled Topic 0: Sports, Politics & Military Roundup
+2026-01-24 23:27:38,984 [INFO] bertopic_service:   Topic 0: Sports, Politics & Military Roundup
+2026-01-24 23:27:40,085 [INFO] bertopic_service:   ✓ Gemini labeled Topic 1: Fitness Volunteering and Park Access
+2026-01-24 23:27:40,085 [INFO] bertopic_service:   Topic 1: Fitness Volunteering and Park Access
+2026-01-24 23:27:40,086 [INFO] bertopic_service: Saving topic assignments and labels to Firebase...
+2026-01-24 23:27:43,704 [INFO] __main__: <- GET /topics/emerging (9.95s)
+2026-01-24 23:27:43,705 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 23:27:43] "GET /topics/emerging HTTP/1.1" 200 -
+2026-01-24 23:28:38,466 [ERROR] __main__: Background narrative discovery failed: Timeout of 60.0s exceeded, last exception: 429 Quota exceeded.
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\grpc_helpers.py", line 76, in error_remapped_callable
+    return callable_(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_interceptor.py", line 277, in __call__
+    response, ignored_call = self._with_call(
+                             ^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_interceptor.py", line 332, in _with_call
+    return call.result(), call
+           ^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_channel.py", line 440, in result
+    raise self
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_interceptor.py", line 315, in continuation
+    response, call = self._thunk(new_method).with_call(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_channel.py", line 1192, in with_call
+    return _end_unary_response_blocking(state, call, True, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\grpc\_channel.py", line 1006, in _end_unary_response_blocking
+    raise _InactiveRpcError(state)  # pytype: disable=not-instantiable
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+grpc._channel._InactiveRpcError: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.RESOURCE_EXHAUSTED
+	details = "Quota exceeded."
+	debug_error_string = "UNKNOWN:Error received from peer ipv4:142.250.205.202:443 {grpc_message:"Quota exceeded.", grpc_status:8}"
+>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 147, in retry_target
+    result = target()
+             ^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\timeout.py", line 130, in func_with_timeout
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\grpc_helpers.py", line 78, in error_remapped_callable
+    raise exceptions.from_grpc_error(exc) from exc
+google.api_core.exceptions.ResourceExhausted: 429 Quota exceeded.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\server.py", line 344, in run_topics_background
+    def topics_run():
+                     ^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\bertopic_service.py", line 467, in run_bertopic
+    embedding_list = []
+    ^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\batch.py", line 61, in commit
+    commit_response = self._client._firestore_api.commit(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\services\firestore\client.py", line 1450, in commit
+    response = rpc(
+               ^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\gapic_v1\method.py", line 131, in __call__
+    return wrapped_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 294, in retry_wrapped_func
+    return retry_target(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 156, in retry_target
+    next_sleep = _retry_error_helper(
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_base.py", line 229, in _retry_error_helper
+    raise final_exc from source_exc
+google.api_core.exceptions.RetryError: Timeout of 60.0s exceeded, last exception: 429 Quota exceeded.
