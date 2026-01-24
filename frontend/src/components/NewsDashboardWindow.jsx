@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import BlurText from "./BlurText";
 import { supabase } from "../lib/supabase";
+import SourceLogoStrip from "./SourceLogoStrip";
 
 export default function NewsDashboardWindow() {
   const ref = useRef(null);
@@ -240,6 +241,7 @@ export default function NewsDashboardWindow() {
           background: rgba(255, 255, 255, 0.3);
         }
       `}</style>
+      <SourceLogoStrip />
     </motion.section>
   );
 }
