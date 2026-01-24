@@ -1,0 +1,72 @@
+2026-01-24 18:49:36,319 [INFO] __main__: ======================================================================
+2026-01-24 18:49:36,320 [INFO] __main__: UNBIASED NARRATIVE DETECTION - Data Ingestion
+2026-01-24 18:49:36,320 [INFO] __main__: Strategy: Broad collection, let clustering discover narratives
+2026-01-24 18:49:36,320 [INFO] __main__: ======================================================================
+2026-01-24 18:49:36,320 [INFO] __main__: Fetching from newsdata.io (6 countries, UNFILTERED)
+2026-01-24 18:49:40,971 [ERROR] __main__: newsdata:us: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=us
+2026-01-24 18:49:41,046 [INFO] __main__:   ✓ us: 0 articles
+2026-01-24 18:49:42,635 [ERROR] __main__: newsdata:gb: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=gb
+2026-01-24 18:49:42,635 [INFO] __main__:   ✓ gb: 0 articles
+2026-01-24 18:49:44,687 [ERROR] __main__: newsdata:cn: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=cn
+2026-01-24 18:49:44,688 [INFO] __main__:   ✓ cn: 0 articles
+2026-01-24 18:49:46,309 [ERROR] __main__: newsdata:in: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=in
+2026-01-24 18:49:46,310 [INFO] __main__:   ✓ in: 0 articles
+2026-01-24 18:49:47,898 [ERROR] __main__: newsdata:de: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=de
+2026-01-24 18:49:47,899 [INFO] __main__:   ✓ de: 0 articles
+2026-01-24 18:49:49,515 [ERROR] __main__: newsdata:au: 422 Client Error: Unprocessable Entity for url: https://newsdata.io/api/1/news?apikey=pub_9a09ca6c519c4426a757b6d744819d7c&q=silver+price+OR+silver+market+OR+precious+metals+OR+silver+mining+OR+silver+bullion+OR+shanghai+silver+OR+comex+silver+OR+solar+panel+silver+demand&language=en&country=au
+2026-01-24 18:49:49,516 [INFO] __main__:   ✓ au: 0 articles
+2026-01-24 18:49:49,516 [INFO] __main__: newsdata.io total: 0 articles
+2026-01-24 18:49:49,516 [INFO] __main__: Fetching from NewsAPI (UNFILTERED, quality sources only)
+2026-01-24 18:49:54,676 [INFO] __main__:   ✓ sources: 0 articles
+2026-01-24 18:49:56,006 [INFO] __main__:   ✓ domains: 0 articles
+2026-01-24 18:49:56,006 [INFO] __main__: NewsAPI total: 0 articles
+2026-01-24 18:49:56,006 [INFO] __main__: Fetching from Reddit (7 subreddits, UNFILTERED)
+2026-01-24 18:49:58,476 [INFO] __main__:   ✓ r/Silverbugs: 15 posts
+2026-01-24 18:50:00,429 [INFO] __main__:   ✓ r/WallStreetSilver: 6 posts
+2026-01-24 18:50:02,762 [INFO] __main__:   ✓ r/Commodities: 3 posts
+2026-01-24 18:50:04,585 [INFO] __main__:   ✓ r/investing: 8 posts
+2026-01-24 18:50:06,770 [INFO] __main__:   ✓ r/stocks: 17 posts
+2026-01-24 18:50:10,733 [INFO] __main__:   ✓ r/PreciousMetals: 0 posts
+2026-01-24 18:50:13,126 [INFO] __main__:   ✓ r/mining: 7 posts
+2026-01-24 18:50:13,127 [INFO] __main__: Reddit total: 56 posts
+2026-01-24 18:50:13,127 [INFO] __main__: Fetching from GDELT (last 24h, UNFILTERED)
+2026-01-24 18:50:22,076 [INFO] __main__: GDELT total: 0 articles
+2026-01-24 18:50:22,078 [INFO] __main__: Fetching from Yahoo Finance (6 tickers)
+2026-01-24 18:50:22,949 [INFO] __main__:   ✓ SI=F: 0 articles
+2026-01-24 18:50:23,248 [INFO] __main__:   ✓ SLV: 0 articles
+2026-01-24 18:50:23,414 [INFO] __main__:   ✓ PSLV: 0 articles
+2026-01-24 18:50:23,567 [INFO] __main__:   ✓ AG: 0 articles
+2026-01-24 18:50:23,768 [INFO] __main__:   ✓ PAAS: 0 articles
+2026-01-24 18:50:24,035 [INFO] __main__:   ✓ CDE: 0 articles
+2026-01-24 18:50:24,035 [INFO] __main__: YFinance total: 0 articles
+2026-01-24 18:50:29,151 [INFO] __main__: Loaded 59 existing articles
+2026-01-24 18:50:29,230 [INFO] __main__: Stored 115 articles (+56 new)
+2026-01-24 18:50:29,231 [INFO] __main__: 
+Corpus Statistics (UNBIASED COLLECTION):
+2026-01-24 18:50:29,231 [INFO] __main__:   Total articles: 115
+2026-01-24 18:50:29,231 [INFO] __main__:   Added this run: 56
+2026-01-24 18:50:29,231 [INFO] __main__: 
+  Top publishers:
+2026-01-24 18:50:29,232 [INFO] __main__:     r/stocks: 17
+2026-01-24 18:50:29,232 [INFO] __main__:     r/Silverbugs: 15
+2026-01-24 18:50:29,232 [INFO] __main__:     r/investing: 8
+2026-01-24 18:50:29,232 [INFO] __main__:     euronews: 8
+2026-01-24 18:50:29,232 [INFO] __main__:     r/mining: 7
+2026-01-24 18:50:29,232 [INFO] __main__:     r/WallStreetSilver: 6
+2026-01-24 18:50:29,232 [INFO] __main__:     google: 6
+2026-01-24 18:50:29,232 [INFO] __main__:     channelnewsasia: 5
+2026-01-24 18:50:29,233 [INFO] __main__:     dailymailuk: 4
+2026-01-24 18:50:29,233 [INFO] __main__:     hindustantimes: 4
+2026-01-24 18:50:29,233 [INFO] __main__: 
+  Geographic coverage:
+2026-01-24 18:50:29,233 [INFO] __main__:     : 56
+2026-01-24 18:50:29,233 [INFO] __main__:     us: 10
+2026-01-24 18:50:29,233 [INFO] __main__:     au: 10
+2026-01-24 18:50:29,233 [INFO] __main__:     cn: 10
+2026-01-24 18:50:29,233 [INFO] __main__:     gb: 10
+2026-01-24 18:50:29,233 [INFO] __main__:     de: 10
+2026-01-24 18:50:29,233 [INFO] __main__:     in: 9
+2026-01-24 18:50:29,234 [INFO] __main__: 
+Pipeline completed in 52.9s
+2026-01-24 18:50:29,234 [INFO] __main__: Collected 56 articles this run
+2026-01-24 18:50:29,234 [INFO] __main__: ======================================================================

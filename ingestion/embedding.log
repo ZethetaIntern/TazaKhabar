@@ -1,0 +1,6 @@
+2026-01-24 17:25:23,674 [INFO] __main__: Loading model: all-MiniLM-L6-v2
+2026-01-24 17:25:23,674 [INFO] __main__: Using device: cpu
+2026-01-24 17:25:23,680 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 17:25:28,199 [INFO] __main__: Model loaded. Embedding dimension: 384
+2026-01-24 17:25:28,200 [INFO] __main__: Creating new FAISS index...
+2026-01-24 17:25:28,396 [WARNING] __main__: Index is empty

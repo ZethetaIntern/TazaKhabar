@@ -1,0 +1,345 @@
+2026-01-24 17:11:38,552 [INFO] firebase_client: Firebase Admin SDK initialized
+2026-01-24 17:11:38,555 [INFO] __main__: ============================================================
+2026-01-24 17:11:38,556 [INFO] __main__: Narrative Intelligence API Server
+2026-01-24 17:11:38,556 [INFO] __main__: Starting server on 0.0.0.0:5000
+2026-01-24 17:11:38,556 [INFO] __main__: Debug mode: False
+2026-01-24 17:11:38,556 [INFO] __main__: ============================================================
+2026-01-24 17:11:38,601 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.130.121.52:5000
+2026-01-24 17:11:38,602 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-01-24 17:11:45,587 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:11:45] "[31m[1mGET /embed HTTP/1.1[0m" 405 -
+2026-01-24 17:11:46,470 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:11:46] "[31m[1mGET /embed HTTP/1.1[0m" 405 -
+2026-01-24 17:11:53,375 [INFO] __main__: -> POST /ingest
+2026-01-24 17:11:53,375 [INFO] __main__: ============================================================
+2026-01-24 17:11:53,375 [INFO] __main__: STARTING INGESTION PIPELINE
+2026-01-24 17:11:53,375 [INFO] __main__: ============================================================
+2026-01-24 17:11:53,385 [INFO] collect_news: ======================================================================
+2026-01-24 17:11:53,385 [INFO] collect_news: UNBIASED NARRATIVE DETECTION - Data Ingestion
+2026-01-24 17:11:53,385 [INFO] collect_news: Strategy: Broad collection, let clustering discover narratives
+2026-01-24 17:11:53,385 [INFO] collect_news: ======================================================================
+2026-01-24 17:11:53,385 [INFO] collect_news: Fetching from newsdata.io (6 countries, UNFILTERED)
+2026-01-24 17:11:55,494 [INFO] collect_news:   ✓ us: 10 articles
+2026-01-24 17:11:57,168 [INFO] collect_news:   ✓ gb: 10 articles
+2026-01-24 17:11:59,230 [INFO] collect_news:   ✓ cn: 10 articles
+2026-01-24 17:12:01,280 [INFO] collect_news:   ✓ in: 9 articles
+2026-01-24 17:12:02,928 [INFO] collect_news:   ✓ de: 10 articles
+2026-01-24 17:12:04,644 [INFO] collect_news:   ✓ au: 10 articles
+2026-01-24 17:12:04,645 [INFO] collect_news: newsdata.io total: 59 articles
+2026-01-24 17:12:04,645 [INFO] collect_news: Fetching from NewsAPI (UNFILTERED, quality sources only)
+2026-01-24 17:12:06,065 [INFO] collect_news:   ✓ sources: 73 articles
+2026-01-24 17:12:07,737 [INFO] collect_news:   ✓ domains: 100 articles
+2026-01-24 17:12:07,737 [INFO] collect_news: NewsAPI total: 173 articles
+2026-01-24 17:12:07,737 [INFO] collect_news: Fetching from Reddit (4 subreddits, UNFILTERED)
+2026-01-24 17:12:09,734 [INFO] collect_news:   ✓ r/worldnews: 8 posts
+2026-01-24 17:12:11,356 [INFO] collect_news:   ✓ r/news: 9 posts
+2026-01-24 17:12:13,201 [INFO] collect_news:   ✓ r/technology: 12 posts
+2026-01-24 17:12:15,199 [INFO] collect_news:   ✓ r/politics: 14 posts
+2026-01-24 17:12:15,199 [INFO] collect_news: Reddit total: 43 posts
+2026-01-24 17:12:15,200 [INFO] collect_news: Fetching from GDELT (last 24h, UNFILTERED)
+2026-01-24 17:12:18,631 [INFO] collect_news: GDELT total: 96 articles
+2026-01-24 17:12:18,634 [INFO] collect_news: Creating new corpus
+2026-01-24 17:12:18,810 [INFO] collect_news: Stored 59 articles (+371 new)
+2026-01-24 17:12:18,810 [INFO] collect_news: 
+Corpus Statistics (UNBIASED COLLECTION):
+2026-01-24 17:12:18,810 [INFO] collect_news:   Total articles: 59
+2026-01-24 17:12:18,810 [INFO] collect_news:   Added this run: 371
+2026-01-24 17:12:18,810 [INFO] collect_news: 
+  Top publishers:
+2026-01-24 17:12:18,810 [INFO] collect_news:     euronews: 8
+2026-01-24 17:12:18,810 [INFO] collect_news:     google: 6
+2026-01-24 17:12:18,810 [INFO] collect_news:     channelnewsasia: 5
+2026-01-24 17:12:18,810 [INFO] collect_news:     hindustantimes: 4
+2026-01-24 17:12:18,810 [INFO] collect_news:     dailymailuk: 4
+2026-01-24 17:12:18,811 [INFO] collect_news:     chinanationalnews: 4
+2026-01-24 17:12:18,811 [INFO] collect_news:     skysports: 3
+2026-01-24 17:12:18,811 [INFO] collect_news:     yahoo: 2
+2026-01-24 17:12:18,811 [INFO] collect_news:     9to5mac: 2
+2026-01-24 17:12:18,811 [INFO] collect_news:     indianexpress: 2
+2026-01-24 17:12:18,811 [INFO] collect_news: 
+  Geographic coverage:
+2026-01-24 17:12:18,811 [INFO] collect_news:     us: 10
+2026-01-24 17:12:18,811 [INFO] collect_news:     au: 10
+2026-01-24 17:12:18,811 [INFO] collect_news:     cn: 10
+2026-01-24 17:12:18,811 [INFO] collect_news:     gb: 10
+2026-01-24 17:12:18,812 [INFO] collect_news:     de: 10
+2026-01-24 17:12:18,812 [INFO] collect_news:     in: 9
+2026-01-24 17:12:18,812 [INFO] collect_news: 
+Pipeline completed in 25.4s
+2026-01-24 17:12:18,812 [INFO] collect_news: Collected 371 articles this run
+2026-01-24 17:12:18,813 [INFO] collect_news: ======================================================================
+2026-01-24 17:12:18,813 [INFO] __main__: Uploading data/news_corpus.parquet to Firestore...
+2026-01-24 17:12:18,813 [INFO] firebase_client: Loading parquet: data/news_corpus.parquet
+2026-01-24 17:12:20,505 [INFO] firebase_client: Total articles saved from parquet: 59
+2026-01-24 17:12:20,506 [INFO] __main__: ============================================================
+2026-01-24 17:12:20,506 [INFO] __main__: INGESTION COMPLETE (27.13s)
+2026-01-24 17:12:20,506 [INFO] __main__: Collected: 371 new articles
+2026-01-24 17:12:20,506 [INFO] __main__: Saved to Firestore: 59 articles
+2026-01-24 17:12:20,506 [INFO] __main__: ============================================================
+2026-01-24 17:12:20,507 [INFO] __main__: <- POST /ingest (27.13s)
+2026-01-24 17:12:20,507 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:12:20] "POST /ingest HTTP/1.1" 200 -
+2026-01-24 17:13:19,995 [INFO] __main__: -> POST /embed
+2026-01-24 17:13:19,997 [INFO] __main__: Starting embedding generation (limit=None, all=False)
+2026-01-24 17:13:19,997 [INFO] embedding: Loading model: all-MiniLM-L6-v2
+2026-01-24 17:13:19,997 [INFO] embedding: Using device: cpu
+2026-01-24 17:13:20,002 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 17:13:30,899 [INFO] embedding: Model loaded. Embedding dimension: 384
+2026-01-24 17:13:30,900 [INFO] embedding: ======================================================================
+2026-01-24 17:13:30,900 [INFO] embedding: EMBEDDING PIPELINE - Starting
+2026-01-24 17:13:30,900 [INFO] embedding: ======================================================================
+2026-01-24 17:13:30,901 [INFO] embedding: Fetching unembedded articles from Firebase...
+2026-01-24 17:13:33,065 [INFO] embedding: Found 772 unembedded articles
+2026-01-24 17:13:33,065 [INFO] embedding: Processing batch 1/25
+2026-01-24 17:13:34,959 [INFO] embedding: Processing batch 2/25
+2026-01-24 17:13:35,618 [INFO] embedding: Processing batch 3/25
+2026-01-24 17:13:36,292 [INFO] embedding: Processing batch 4/25
+2026-01-24 17:13:36,966 [INFO] embedding: Processing batch 5/25
+2026-01-24 17:13:37,613 [INFO] embedding: Processing batch 6/25
+2026-01-24 17:13:38,846 [INFO] embedding: Processing batch 7/25
+2026-01-24 17:13:39,665 [INFO] embedding: Processing batch 8/25
+2026-01-24 17:13:40,476 [INFO] embedding: Processing batch 9/25
+2026-01-24 17:13:41,036 [INFO] embedding: Processing batch 10/25
+2026-01-24 17:13:41,748 [INFO] embedding: Processing batch 11/25
+2026-01-24 17:13:44,074 [INFO] embedding: Processing batch 12/25
+2026-01-24 17:13:45,200 [INFO] embedding: Processing batch 13/25
+2026-01-24 17:13:46,903 [INFO] embedding: Processing batch 14/25
+2026-01-24 17:13:48,009 [INFO] embedding: Processing batch 15/25
+2026-01-24 17:13:48,909 [INFO] embedding: Processing batch 16/25
+2026-01-24 17:13:50,315 [INFO] embedding: Processing batch 17/25
+2026-01-24 17:13:51,439 [INFO] embedding: Processing batch 18/25
+2026-01-24 17:13:51,989 [INFO] embedding: Processing batch 19/25
+2026-01-24 17:13:53,435 [INFO] embedding: Processing batch 20/25
+2026-01-24 17:13:54,936 [INFO] embedding: Processing batch 21/25
+2026-01-24 17:13:55,933 [INFO] embedding: Processing batch 22/25
+2026-01-24 17:13:56,648 [INFO] embedding: Processing batch 23/25
+2026-01-24 17:13:57,533 [INFO] embedding: Processing batch 24/25
+2026-01-24 17:13:58,343 [INFO] embedding: Processing batch 25/25
+2026-01-24 17:13:58,439 [INFO] embedding: Saving 772 embeddings to Firebase...
+2026-01-24 17:14:59,665 [ERROR] __main__: Embedding failed: 504 Deadline Exceeded
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\server.py", line 348, in embed
+    processed, saved = service.embed_all_articles(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 317, in embed_all_articles
+    saved_count = self.save_embeddings(embedded_articles)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 248, in save_embeddings
+    batch.commit()
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\batch.py", line 61, in commit
+    commit_response = self._client._firestore_api.commit(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\services\firestore\client.py", line 1450, in commit
+    response = rpc(
+               ^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\gapic_v1\method.py", line 131, in __call__
+    return wrapped_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 294, in retry_wrapped_func
+    return retry_target(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 156, in retry_target
+    next_sleep = _retry_error_helper(
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_base.py", line 214, in _retry_error_helper
+    raise final_exc from source_exc
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 147, in retry_target
+    result = target()
+             ^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\timeout.py", line 130, in func_with_timeout
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\grpc_helpers.py", line 78, in error_remapped_callable
+    raise exceptions.from_grpc_error(exc) from exc
+google.api_core.exceptions.DeadlineExceeded: 504 Deadline Exceeded
+2026-01-24 17:14:59,872 [INFO] __main__: <- POST /embed (99.88s)
+2026-01-24 17:14:59,874 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:14:59] "[35m[1mPOST /embed HTTP/1.1[0m" 500 -
+2026-01-24 17:17:13,463 [INFO] __main__: -> POST /embed
+2026-01-24 17:17:13,466 [INFO] __main__: Starting embedding generation (limit=None, all=False)
+2026-01-24 17:17:13,469 [INFO] embedding: Loading model: all-MiniLM-L6-v2
+2026-01-24 17:17:13,469 [INFO] embedding: Using device: cpu
+2026-01-24 17:17:13,550 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 17:17:16,861 [INFO] embedding: Model loaded. Embedding dimension: 384
+2026-01-24 17:17:16,863 [INFO] embedding: ======================================================================
+2026-01-24 17:17:16,863 [INFO] embedding: EMBEDDING PIPELINE - Starting
+2026-01-24 17:17:16,863 [INFO] embedding: ======================================================================
+2026-01-24 17:17:16,863 [INFO] embedding: Fetching unembedded articles from Firebase...
+2026-01-24 17:17:19,087 [INFO] embedding: Found 772 unembedded articles
+2026-01-24 17:17:19,088 [INFO] embedding: Processing batch 1/25
+2026-01-24 17:17:21,163 [INFO] embedding: Processing batch 2/25
+2026-01-24 17:17:21,760 [INFO] embedding: Processing batch 3/25
+2026-01-24 17:17:22,394 [INFO] embedding: Processing batch 4/25
+2026-01-24 17:17:23,020 [INFO] embedding: Processing batch 5/25
+2026-01-24 17:17:23,629 [INFO] embedding: Processing batch 6/25
+2026-01-24 17:17:24,715 [INFO] embedding: Processing batch 7/25
+2026-01-24 17:17:25,403 [INFO] embedding: Processing batch 8/25
+2026-01-24 17:17:26,094 [INFO] embedding: Processing batch 9/25
+2026-01-24 17:17:26,592 [INFO] embedding: Processing batch 10/25
+2026-01-24 17:17:27,283 [INFO] embedding: Processing batch 11/25
+2026-01-24 17:17:28,048 [INFO] embedding: Processing batch 12/25
+2026-01-24 17:17:28,515 [INFO] embedding: Processing batch 13/25
+2026-01-24 17:17:29,456 [INFO] embedding: Processing batch 14/25
+2026-01-24 17:17:30,078 [INFO] embedding: Processing batch 15/25
+2026-01-24 17:17:30,851 [INFO] embedding: Processing batch 16/25
+2026-01-24 17:17:32,175 [INFO] embedding: Processing batch 17/25
+2026-01-24 17:17:33,192 [INFO] embedding: Processing batch 18/25
+2026-01-24 17:17:33,750 [INFO] embedding: Processing batch 19/25
+2026-01-24 17:17:35,109 [INFO] embedding: Processing batch 20/25
+2026-01-24 17:17:36,448 [INFO] embedding: Processing batch 21/25
+2026-01-24 17:17:37,358 [INFO] embedding: Processing batch 22/25
+2026-01-24 17:17:38,004 [INFO] embedding: Processing batch 23/25
+2026-01-24 17:17:38,806 [INFO] embedding: Processing batch 24/25
+2026-01-24 17:17:39,560 [INFO] embedding: Processing batch 25/25
+2026-01-24 17:17:39,642 [INFO] embedding: Saving 772 embeddings to Firebase...
+2026-01-24 17:18:40,679 [ERROR] __main__: Embedding failed: 504 Deadline Exceeded
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\server.py", line 348, in embed
+    processed, saved = service.embed_all_articles(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 317, in embed_all_articles
+    Tuple of (articles_processed, articles_saved)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 248, in save_embeddings
+    total_batches = (len(embedded_articles) + SAFE_BATCH_SIZE - 1) // SAFE_BATCH_SIZE
+            ^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\batch.py", line 61, in commit
+    commit_response = self._client._firestore_api.commit(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\services\firestore\client.py", line 1450, in commit
+    response = rpc(
+               ^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\gapic_v1\method.py", line 131, in __call__
+    return wrapped_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 294, in retry_wrapped_func
+    return retry_target(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 156, in retry_target
+    next_sleep = _retry_error_helper(
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_base.py", line 214, in _retry_error_helper
+    raise final_exc from source_exc
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 147, in retry_target
+    result = target()
+             ^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\timeout.py", line 130, in func_with_timeout
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\grpc_helpers.py", line 78, in error_remapped_callable
+    raise exceptions.from_grpc_error(exc) from exc
+google.api_core.exceptions.DeadlineExceeded: 504 Deadline Exceeded
+2026-01-24 17:18:40,791 [INFO] __main__: <- POST /embed (87.33s)
+2026-01-24 17:18:40,793 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:18:40] "[35m[1mPOST /embed HTTP/1.1[0m" 500 -
+2026-01-24 17:21:53,915 [INFO] __main__: -> POST /embed
+2026-01-24 17:21:53,930 [INFO] __main__: Starting embedding generation (limit=None, all=False)
+2026-01-24 17:21:53,938 [INFO] embedding: Loading model: all-MiniLM-L6-v2
+2026-01-24 17:21:53,939 [INFO] embedding: Using device: cpu
+2026-01-24 17:21:54,073 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 17:21:57,391 [INFO] embedding: Model loaded. Embedding dimension: 384
+2026-01-24 17:21:57,391 [INFO] embedding: ======================================================================
+2026-01-24 17:21:57,391 [INFO] embedding: EMBEDDING PIPELINE - Starting
+2026-01-24 17:21:57,391 [INFO] embedding: ======================================================================
+2026-01-24 17:21:57,392 [INFO] embedding: Fetching unembedded articles from Firebase...
+2026-01-24 17:21:59,594 [INFO] embedding: Found 772 unembedded articles
+2026-01-24 17:21:59,594 [INFO] embedding: Processing batch 1/25
+2026-01-24 17:22:01,976 [INFO] embedding: Processing batch 2/25
+2026-01-24 17:22:02,619 [INFO] embedding: Processing batch 3/25
+2026-01-24 17:22:03,136 [INFO] embedding: Processing batch 4/25
+2026-01-24 17:22:03,701 [INFO] embedding: Processing batch 5/25
+2026-01-24 17:22:04,289 [INFO] embedding: Processing batch 6/25
+2026-01-24 17:22:05,494 [INFO] embedding: Processing batch 7/25
+2026-01-24 17:22:06,205 [INFO] embedding: Processing batch 8/25
+2026-01-24 17:22:06,945 [INFO] embedding: Processing batch 9/25
+2026-01-24 17:22:07,485 [INFO] embedding: Processing batch 10/25
+2026-01-24 17:22:08,195 [INFO] embedding: Processing batch 11/25
+2026-01-24 17:22:09,019 [INFO] embedding: Processing batch 12/25
+2026-01-24 17:22:09,525 [INFO] embedding: Processing batch 13/25
+2026-01-24 17:22:10,496 [INFO] embedding: Processing batch 14/25
+2026-01-24 17:22:11,131 [INFO] embedding: Processing batch 15/25
+2026-01-24 17:22:12,043 [INFO] embedding: Processing batch 16/25
+2026-01-24 17:22:13,342 [INFO] embedding: Processing batch 17/25
+2026-01-24 17:22:14,398 [INFO] embedding: Processing batch 18/25
+2026-01-24 17:22:14,903 [INFO] embedding: Processing batch 19/25
+2026-01-24 17:22:16,266 [INFO] embedding: Processing batch 20/25
+2026-01-24 17:22:17,594 [INFO] embedding: Processing batch 21/25
+2026-01-24 17:22:18,524 [INFO] embedding: Processing batch 22/25
+2026-01-24 17:22:19,173 [INFO] embedding: Processing batch 23/25
+2026-01-24 17:22:20,073 [INFO] embedding: Processing batch 24/25
+2026-01-24 17:22:20,820 [INFO] embedding: Processing batch 25/25
+2026-01-24 17:22:20,918 [INFO] embedding: Saving 772 embeddings to Firebase...
+2026-01-24 17:23:22,007 [ERROR] __main__: Embedding failed: 504 Deadline Exceeded
+Traceback (most recent call last):
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\server.py", line 348, in embed
+    processed, saved = service.embed_all_articles(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 317, in embed_all_articles
+    Args:
+          
+  File "C:\Users\Aditya Jogdand\Desktop\Echelon\ingestion\embedding.py", line 248, in save_embeddings
+    batch_articles = embedded_articles[i:i + SAFE_BATCH_SIZE]
+        ^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\batch.py", line 61, in commit
+    commit_response = self._client._firestore_api.commit(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\cloud\firestore_v1\services\firestore\client.py", line 1450, in commit
+    response = rpc(
+               ^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\gapic_v1\method.py", line 131, in __call__
+    return wrapped_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 294, in retry_wrapped_func
+    return retry_target(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 156, in retry_target
+    next_sleep = _retry_error_helper(
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_base.py", line 214, in _retry_error_helper
+    raise final_exc from source_exc
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\retry\retry_unary.py", line 147, in retry_target
+    result = target()
+             ^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\timeout.py", line 130, in func_with_timeout
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aditya Jogdand\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\google\api_core\grpc_helpers.py", line 78, in error_remapped_callable
+    raise exceptions.from_grpc_error(exc) from exc
+google.api_core.exceptions.DeadlineExceeded: 504 Deadline Exceeded
+2026-01-24 17:23:22,192 [INFO] __main__: <- POST /embed (88.28s)
+2026-01-24 17:23:22,206 [INFO] werkzeug: 127.0.0.1 - - [24/Jan/2026 17:23:22] "[35m[1mPOST /embed HTTP/1.1[0m" 500 -
+2026-01-24 17:23:50,941 [INFO] __main__: -> POST /embed
+2026-01-24 17:23:50,943 [INFO] __main__: Starting embedding generation (limit=None, all=False)
+2026-01-24 17:23:50,945 [INFO] embedding: Loading model: all-MiniLM-L6-v2
+2026-01-24 17:23:50,946 [INFO] embedding: Using device: cpu
+2026-01-24 17:23:51,012 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-24 17:23:54,534 [INFO] embedding: Model loaded. Embedding dimension: 384
+2026-01-24 17:23:54,534 [INFO] embedding: ======================================================================
+2026-01-24 17:23:54,535 [INFO] embedding: EMBEDDING PIPELINE - Starting
+2026-01-24 17:23:54,535 [INFO] embedding: ======================================================================
+2026-01-24 17:23:54,535 [INFO] embedding: Fetching unembedded articles from Firebase...
+2026-01-24 17:23:56,682 [INFO] embedding: Found 772 unembedded articles
+2026-01-24 17:23:56,682 [INFO] embedding: Processing batch 1/25
+2026-01-24 17:23:59,753 [INFO] embedding: Processing batch 2/25
+2026-01-24 17:24:00,783 [INFO] embedding: Processing batch 3/25
+2026-01-24 17:24:01,504 [INFO] embedding: Processing batch 4/25
+2026-01-24 17:24:02,436 [INFO] embedding: Processing batch 5/25
+2026-01-24 17:24:03,400 [INFO] embedding: Processing batch 6/25
+2026-01-24 17:24:05,010 [INFO] embedding: Processing batch 7/25
+2026-01-24 17:24:06,230 [INFO] embedding: Processing batch 8/25
+2026-01-24 17:24:07,085 [INFO] embedding: Processing batch 9/25
+2026-01-24 17:24:07,670 [INFO] embedding: Processing batch 10/25
+2026-01-24 17:24:08,546 [INFO] embedding: Processing batch 11/25
+2026-01-24 17:24:09,660 [INFO] embedding: Processing batch 12/25
+2026-01-24 17:24:10,438 [INFO] embedding: Processing batch 13/25
+2026-01-24 17:24:12,172 [INFO] embedding: Processing batch 14/25
+2026-01-24 17:24:14,048 [INFO] embedding: Processing batch 15/25
+2026-01-24 17:24:15,406 [INFO] embedding: Processing batch 16/25
+2026-01-24 17:24:17,300 [INFO] embedding: Processing batch 17/25
+2026-01-24 17:24:18,883 [INFO] embedding: Processing batch 18/25
+2026-01-24 17:24:19,903 [INFO] embedding: Processing batch 19/25
+2026-01-24 17:24:21,573 [INFO] embedding: Processing batch 20/25
+2026-01-24 17:24:23,437 [INFO] embedding: Processing batch 21/25
+2026-01-24 17:24:24,514 [INFO] embedding: Processing batch 22/25
+2026-01-24 17:24:25,265 [INFO] embedding: Processing batch 23/25
+2026-01-24 17:24:26,155 [INFO] embedding: Processing batch 24/25
+2026-01-24 17:24:27,028 [INFO] embedding: Processing batch 25/25
+2026-01-24 17:24:27,116 [INFO] embedding: Saving 772 embeddings to Firebase...
