@@ -1,110 +1,62 @@
-import logging
-import sys
-import os
-from datetime import datetime, timezone
+from supabase_client import get_supabase
 
-# Add parent dir to path to import local modules
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+supabase = get_supabase()
 
-from supabase_client import (
-    get_supabase, 
-    save_articles, 
-    get_article_count, 
-    get_recent_articles,
-    save_topic_metadata,
-    get_topic_metadata
-)
+print("="*70)
+print("DIAGNOSTIC: Checking Comment Storage")
+print("="*70 + "\n")
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("test_supabase")
+response = supabase.table("news_articles").select("*").execute()
+all_articles = response.data
 
-class MockArticle:
-    def __init__(self, title, hash, url=None):
-        self.title = title
-        self.description = "Test description"
-        self.full_text = f"{title} {self.description}"
-        self.content_hash = hash
-        self.url_hash = hash[:8]
-        self.url = url
-        self.source = "test"
-        self.publisher = "test-publisher"
-        self.country = "us"
-        self.language = "en"
-        self.timestamp = datetime.now(timezone.utc).isoformat()
-        self.ingestion_time = self.timestamp
-        self.entities = ["test", "supabase"]
-        self.word_count = 10
-        self.quality_score = 1.0
+institutional = [a for a in all_articles if a.get("source_type") == "institutional"]
+social = [a for a in all_articles if a.get("source_type") == "social"]
+comments = [a for a in all_articles if a.get("source_type") == "comment"]
 
-def test_connection():
-    logger.info("Testing Supabase connection...")
-    try:
-        client = get_supabase()
-        logger.info("✓ Connection successful")
-        return True
-    except Exception as e:
-        logger.error(f"✗ Connection failed: {e}")
-        return False
+print(f"Database totals:")
+print(f"  - Institutional: {len(institutional)}")
+print(f"  - Social posts: {len(social)}")
+print(f"  - Comments: {len(comments)}")
+print(f"  - TOTAL: {len(all_articles)}\n")
 
-def test_article_ops():
-    logger.info("Testing Article operations...")
+if comments:
+    print("Sample comments in database:")
+    for i, c in enumerate(comments[:5], 1):
+        text = c.get("text", c.get("description", ""))[:100]
+        desc = c.get("description", "")[:100]
+        print(f"  {i}. Text field: '{text}...'")
+        print(f"     Desc field: '{desc}...'")
+        print(f"     Source: {c.get('source')}, Publisher: {c.get('publisher')}")
+        print(f"     Upvotes: {c.get('upvotes')}, Parent: {c.get('parent_id')}\n")
     
-    # 1. Clear existing (manual test check)
-    initial_count = get_article_count()
-    logger.info(f"Initial count: {initial_count}")
+    comments_with_text = [c for c in comments if c.get("text") and len(c.get("text", "").strip()) > 0]
+    comments_with_desc = [c for c in comments if c.get("description") and len(c.get("description", "").strip()) > 0]
     
-    # 2. Add mock articles
-    test_articles = [
-        MockArticle("Supabase Test 1", "hash1", "http://example.com/1"),
-        MockArticle("Supabase Test 2", "hash2", "http://example.com/2")
-    ]
+    print(f"\n📊 Comment field analysis:")
+    print(f"  - Comments with 'text' field: {len(comments_with_text)}")
+    print(f"  - Comments with 'description' field: {len(comments_with_desc)}")
     
-    saved = save_articles(test_articles)
-    logger.info(f"Saved {saved} articles")
-    
-    new_count = get_article_count()
-    logger.info(f"New count: {new_count}")
-    
-    # 3. Read back
-    recent = get_recent_articles(5)
-    logger.info(f"Retrieved {len(recent)} recent articles")
-    for a in recent:
-        logger.info(f"  - {a.get('title')} ({a.get('content_hash')})")
-    
-    return saved > 0
+    if len(comments_with_text) < len(comments):
+        print(f"\n⚠️  WARNING: {len(comments) - len(comments_with_text)} comments missing 'text' field!")
+        print(f"  This is why BERTopic only sees {len(comments_with_text)} comments!\n")
+        print("FIX: Update supabase_client.py save_articles() to map description → text")
+else:
+    print("❌ NO COMMENTS FOUND IN DATABASE!\n")
+    print("This means comments are being filtered out during collection or validation.")
 
-def test_topic_ops():
-    logger.info("Testing Topic metadata operations...")
-    
-    metadata = [{
-        "topic_id": 999,
-        "label": "Test Topic",
-        "summary": "This is a test topic",
-        "articles_count": 2,
-        "power_score": 5.5,
-        "emergence_flag": "viral"
-    }]
-    
-    save_topic_metadata(metadata)
-    
-    all_meta = get_topic_metadata()
-    logger.info(f"Retrieved {len(all_meta)} topic metadata records")
-    
-    found = any(m.get('topic_id') == 999 for m in all_meta)
-    if found:
-        logger.info("✓ Topic metadata saved and retrieved successfully")
-    
-    return found
+print("\n" + "="*70)
+print("Checking validation rules...")
+print("="*70 + "\n")
 
-if __name__ == "__main__":
-    print("\n" + "="*50)
-    print("SUPABASE INTEGRATION TEST")
-    print("="*50)
+if comments:
+    short_comments = [c for c in comments if len(c.get("text", c.get("description", ""))) < 20]
+    long_comments = [c for c in comments if len(c.get("text", c.get("description", ""))) > 50000]
     
-    if test_connection():
-        test_article_ops()
-        test_topic_ops()
+    print(f"Comments filtered by length:")
+    print(f"  - Too short (< 20 chars): {len(short_comments)}")
+    print(f"  - Too long (> 50000 chars): {len(long_comments)}")
     
-    print("="*50)
-    print("TEST COMPLETE")
-    print("="*50)
+    valid_length_comments = len(comments) - len(short_comments) - len(long_comments)
+    print(f"  - Valid length: {valid_length_comments}")
+
+print("\n" + "="*70)

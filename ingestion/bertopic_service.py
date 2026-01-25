@@ -1,9 +1,3 @@
-"""
-BERTopic Service for Narrative Intelligence - Simplified Version
-
-Uses BERTopic's built-in keyword-based topic labeling.
-"""
-
 import numpy as np
 import logging
 from bertopic import BERTopic
@@ -11,115 +5,198 @@ from umap import UMAP
 from hdbscan import HDBSCAN
 from sklearn.feature_extraction.text import CountVectorizer
 from bertopic.representation import KeyBERTInspired
-from sentence_transformers import SentenceTransformer
-import torch
-import random
+import time
 from datetime import datetime, timezone, timedelta
+from collections import defaultdict
 
-# Pin seeds for reproducibility
-np.random.seed(42)
-random.seed(42)
-torch.manual_seed(42)
-if torch.cuda.is_available():
-    torch.cuda.manual_seed_all(42)
-import google.generativeai as genai
-from supabase_client import get_supabase, update_article_topics, save_topic_metadata
-from collect_news import Config
+import requests
+import json
+import re
 
-COLLECTION = "news_articles"
-TOPIC_METADATA_COLLECTION = "topic_metadata"
 logger = logging.getLogger(__name__)
 
+def clean_text(text, source_type="institutional"):
+    """Remove boilerplate and repetitive noise from text before clustering"""
+    if not text:
+        return ""
+        
+    # Remove boilerplate titles for comments/social posts
+    # e.g., "Comment on video ...", "Comment on r/stocks post ..."
+    text = re.sub(r'Comment on (video|r/\w+|post) [\w-]+', '', text, flags=re.IGNORECASE)
+    
+    # Remove metadata tags like [CORE_SILVER CONTEXT]
+    text = re.sub(r'\[[A-Z_]+ CONTEXT\]', '', text)
+    
+    # Remove excessive punctuation and special chars
+    text = text.replace('"', '').replace('*', '').replace('#', '')
+    
+    # Remove generic filler words often found in noise clusters
+    generic_noise = r'\b(today|video|post|comment|thanks|lol|just|like|think|really)\b'
+    if source_type != "institutional":
+        text = re.sub(generic_noise, '', text, flags=re.IGNORECASE)
+        
+    # Clean up whitespace
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+_embedding_model = None
+
+def get_embedding_model():
+    global _embedding_model
+    if _embedding_model is None:
+        from sentence_transformers import SentenceTransformer
+        import torch
+        device = 'cuda' if torch.cuda.is_available() else 'cpu'
+        logger.info(f"Loading embedding model on {device}...")
+        _embedding_model = SentenceTransformer("all-MiniLM-L6-v2", device=device)
+    return _embedding_model
+
+_ollama_model = "llama3.2"
+
+def query_ollama(prompt, model=_ollama_model):
+    """Simple wrapper for Ollama generate API"""
+    try:
+        url = "http://localhost:11434/api/generate"
+        payload = {
+            "model": model,
+            "prompt": prompt,
+            "stream": False
+        }
+        response = requests.post(url, json=payload, timeout=90)
+        response.raise_for_status()
+        return response.json().get("response", "").strip()
+    except Exception as e:
+        logger.warning(f"Ollama query failed: {e}")
+        return None
 
 def fetch_articles_and_embed(limit=None):
-    """
-    Fetch articles from Firebase and generate embeddings on-the-fly.
+    from supabase_client import get_supabase
     
-    Returns:
-        texts: List of article texts
-        embeddings: numpy array of embeddings
-        ids: List of document IDs
-        metadata: List of dicts with source_type, timestamp, source
-        embedding_model: SentenceTransformer model (needed by BERTopic)
-    """
     supabase = get_supabase()
+    columns = "text, content_hash, source_type, timestamp, source, publisher, upvotes, num_comments"
     
     logger.info("Fetching articles from Supabase...")
-    # Fetch articles where text is not null
-    query = supabase.table(COLLECTION).select("*")
-    if limit:
-        query = query.limit(limit)
     
-    response = query.execute()
-    docs = response.data if response.data else []
+    all_docs = []
+    batch_size = 500
+    offset = 0
+    max_retries = 3
     
+    while True:
+        range_end = offset + batch_size - 1
+        if limit and range_end >= limit:
+            range_end = limit - 1
+        
+        for attempt in range(max_retries):
+            try:
+                query = (supabase.table("news_articles")
+                        .select(columns)
+                        .order("timestamp", desc=True)
+                        .range(offset, range_end))
+                
+                response = query.execute()
+                batch_data = response.data if response.data else []
+                all_docs.extend(batch_data)
+                
+                logger.info(f"  ✓ Batch {offset}-{range_end}: {len(batch_data)} items (total: {len(all_docs)})")
+                break
+                
+            except Exception as e:
+                if attempt < max_retries - 1:
+                    wait_time = 2 ** attempt
+                    logger.warning(f"  ⚠ Batch failed (attempt {attempt+1}/{max_retries}): {e}")
+                    time.sleep(wait_time)
+                else:
+                    logger.error(f"  ✗ Batch failed after {max_retries} attempts")
+                    raise
+        
+        if limit and len(all_docs) >= limit:
+            all_docs = all_docs[:limit]
+            break
+            
+        if len(batch_data) < batch_size:
+            break
+            
+        offset += batch_size
+        
+        if len(all_docs) > 100000:
+            logger.warning(f"  ⚠ Safety limit reached")
+            break
+
     texts, ids, metadata = [], [], []
+    source_counts = {"institutional": 0, "social": 0, "comment": 0}
     
-    for d in docs:
-        text = d.get("text", "")
-        if text.strip():
-            texts.append(text)
+    for d in all_docs:
+        raw_text = d.get("text", "")
+        source_type = d.get("source_type", "institutional")
+        cleaned = clean_text(raw_text, source_type)
+        
+        if cleaned and len(cleaned) > 20:
+            texts.append(cleaned)
             ids.append(d.get("content_hash"))
+            
+            source_type = d.get("source_type", "institutional")
+            source_counts[source_type] = source_counts.get(source_type, 0) + 1
+            
             metadata.append({
-                "source_type": d.get("source_type", "institutional"),
+                "source_type": source_type,
                 "timestamp": d.get("timestamp"),
                 "source": d.get("source", ""),
                 "publisher": d.get("publisher", ""),
+                "author": d.get("author", ""),
+                "parent_id": d.get("parent_id"),
                 "upvotes": d.get("upvotes", 0),
                 "num_comments": d.get("num_comments", 0)
             })
     
-    logger.info(f"✓ Fetched {len(texts)} articles")
+    logger.info(f"✓ Fetched {len(texts)} articles: {source_counts['institutional']} inst | {source_counts['social']} social | {source_counts['comment']} comments")
     
     if not texts:
         return [], np.array([]), [], [], None
     
-    # Generate embeddings
-    logger.info("Generating embeddings on-the-fly...")
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    logger.info(f"  Using device: {device}")
+    logger.info("Generating embeddings...")
+    embedding_model = get_embedding_model()
     
-    embedding_model = SentenceTransformer("all-MiniLM-L6-v2", device=device)
-    embeddings = embedding_model.encode(
-        texts,
-        batch_size=32,
-        show_progress_bar=True,
-        convert_to_numpy=True,
-        normalize_embeddings=True
-    )
+    embeddings_list = []
+    embed_batch_size = 64
     
+    for i in range(0, len(texts), embed_batch_size):
+        batch_texts = texts[i:i + embed_batch_size]
+        batch_embeddings = embedding_model.encode(
+            batch_texts,
+            batch_size=64,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True
+        )
+        embeddings_list.append(batch_embeddings)
+        
+        if (i + embed_batch_size) % 320 == 0:
+            logger.info(f"  Embedded {min(i + embed_batch_size, len(texts))}/{len(texts)} documents")
+    
+    embeddings = np.vstack(embeddings_list)
     logger.info(f"✓ Generated {len(embeddings)} embeddings")
+    
     return texts, embeddings, ids, metadata, embedding_model
 
-
 def build_model(n_documents=None, embedding_model=None):
-    """Build BERTopic model optimized for finding topics in small datasets."""
     if n_documents is None:
         n_documents = 100
     
     logger.info(f"Building model for {n_documents} documents...")
     
-    # Adaptive parameters
-    if n_documents < 100:
-        n_neighbors = 5
-        n_components = 3
-        min_cluster_size = 3
-        min_samples = 2
-    elif n_documents < 300:
-        n_neighbors = 8
-        n_components = 4
-        min_cluster_size = 6
-        min_samples = 3
+    if n_documents < 200:
+        n_neighbors, n_components, min_cluster_size, min_samples = 10, 5, 5, 2
+        min_df, max_df, ngram_range, max_features = 1, 1.0, (1, 1), 1000
+    elif n_documents < 500:
+        n_neighbors, n_components, min_cluster_size, min_samples = 15, 5, 10, 5
+        min_df, max_df, ngram_range, max_features = 1, 0.95, (1, 2), 3000
+    elif n_documents < 2000:
+        n_neighbors, n_components, min_cluster_size, min_samples = 20, 10, 15, 8
+        min_df, max_df, ngram_range, max_features = 2, 0.90, (1, 2), 5000
     else:
-        n_neighbors = 12
-        n_components = 5
-        min_cluster_size = 5
-        min_samples = 3
-    
-    logger.info(f"  - UMAP neighbors: {n_neighbors}")
-    logger.info(f"  - UMAP components: {n_components}")
-    logger.info(f"  - Min cluster size: {min_cluster_size}")
-    logger.info(f"  - Min samples: {min_samples}")
+        n_neighbors, n_components, min_cluster_size, min_samples = 25, 10, 25, 10
+        min_df, max_df, ngram_range, max_features = 2, 0.85, (1, 2), 10000
     
     umap_model = UMAP(
         n_neighbors=n_neighbors,
@@ -128,7 +205,7 @@ def build_model(n_documents=None, embedding_model=None):
         metric="cosine",
         random_state=42,
         low_memory=True,
-        n_jobs=1  # Important: Parallel threads can introduce minor non-determinism
+        n_jobs=1
     )
     
     hdbscan_model = HDBSCAN(
@@ -136,159 +213,187 @@ def build_model(n_documents=None, embedding_model=None):
         min_samples=min_samples,
         metric="euclidean",
         cluster_selection_method="eom",
-        prediction_data=True,
-        cluster_selection_epsilon=0.0
+        prediction_data=True
     )
     
-    # Adaptive vectorizer
-    if n_documents < 50:
-        min_df = 1
-        max_df = 1.0
-        ngram_range = (1, 1)
-        max_features = 1000
-    elif n_documents < 100:
-        min_df = 1
-        max_df = 0.98
-        ngram_range = (1, 2)
-        max_features = 2000
-    elif n_documents < 300:
-        min_df = 2
-        max_df = 0.95
-        ngram_range = (1, 2)
-        max_features = 3000
-    else:
-        min_df = 3
-        max_df = 0.90
-        ngram_range = (1, 2)
-        max_features = 5000
-    
-    logger.info(f"  - Vectorizer min_df: {min_df}, max_df: {max_df}")
-    
+    # Enhanced stopwords and noise filtering for vectorizer
     vectorizer_model = CountVectorizer(
         stop_words="english",
         ngram_range=ngram_range,
         min_df=min_df,
         max_df=max_df,
-        max_features=max_features
+        max_features=max_features,
+        token_pattern=r"(?u)\b[a-zA-Z]{3,}\b" # Ignore numbers and very short words
     )
-    
-    representation_model = KeyBERTInspired()
     
     model = BERTopic(
         embedding_model=embedding_model,
         umap_model=umap_model,
         hdbscan_model=hdbscan_model,
         vectorizer_model=vectorizer_model,
-        representation_model=representation_model,
+        representation_model=KeyBERTInspired(),
         calculate_probabilities=True,
         verbose=True,
-        nr_topics=None,
+        nr_topics="auto",
         top_n_words=10,
         min_topic_size=min_cluster_size
     )
     
     return model
 
-
-def generate_topic_label(topic_id, model, sample_articles=None):
-    """
-    Generate high-quality topic label using Gemini LLM.
-    Falls back to keywords if Gemini is not configured or fails.
-    """
+def generate_topic_label_with_llm(topic_id, model, sample_articles=None):
     if topic_id == -1:
         return "Outliers (Diverse Topics)"
     
-    # 1. Prepare keywords for fallback/context
+    if sample_articles:
+        try:
+            titles = [a.get('title', '') for a in sample_articles[:15]]
+            titles_text = "\n".join([f"{i+1}. {t[:150]}" for i, t in enumerate(titles) if t])
+            
+            prompt = f"""[INST] You are a professional news editor. Analyze these titles and create ONE concise 3-5 word headline that covers the main theme.
+Rules:
+- NO numbering, NO list, NO preamble.
+- Return ONLY the text of the label.
+- Max 50 characters.
+
+Titles:
+{titles_text}
+[/INST]
+
+Label:"""
+            
+            label = query_ollama(prompt)
+            if label:
+                label = label.replace('"', '').replace('*', '').replace('\n', ' ')
+                # Noise check: if label is just meta-talk, try again or return fallback
+                noise_tokens = ["comment", "video", "post", "title", "analyzing", "titles", "topic"]
+                if any(nt.lower() in label.lower() for nt in noise_tokens) and len(label.split()) < 3:
+                     logger.warning(f"Ollama generated noisy label: {label}")
+                elif 5 < len(label) < 60:
+                    return label
+        except Exception as e:
+            logger.warning(f"Ollama label failed: {e}")
+
     try:
         topic_words = model.get_topic(topic_id)
         if not topic_words:
-            keyword_label = f"Topic {topic_id}"
-        else:
-            top_keywords = [word for word, score in topic_words[:3]]
-            if len(top_keywords) >= 3:
-                keyword_label = f"{top_keywords[0].title()}, {top_keywords[1].title()} & {top_keywords[2].title()}"
-            else:
-                keyword_label = ", ".join([k.title() for k in top_keywords])
+            return f"Topic {topic_id}"
+        top_keywords = [word for word, score in topic_words[:3]]
+        if len(top_keywords) >= 3:
+            return f"{top_keywords[0].title()}, {top_keywords[1].title()} & {top_keywords[2].title()}"
+        return ", ".join([k.title() for k in top_keywords])
     except:
-        keyword_label = f"Topic {topic_id}"
+        return f"Topic {topic_id}"
 
-    # 2. Try Gemini Labeling
-    api_key = getattr(Config, "GEMINI_API_KEY", None)
-    if not api_key or api_key == "YOUR_GEMINI_API_KEY_HERE":
-        logger.debug(f"Gemini API key not configured, using keyword label for topic {topic_id}")
-        return keyword_label
+def generate_topic_narrative_with_llm(topic_id, model, texts, topics, metadata, topic_label):
+    if topic_id == -1:
+        return "A diverse collection of items that don't fit into specific narrative patterns."
+    
+    topic_articles = []
+    for text, topic, meta in zip(texts, topics, metadata):
+        if topic == topic_id:
+            source_type = meta.get("source_type", "institutional")
+            if source_type == "comment":
+                title = f"Comment: {text[:100]}..."
+            else:
+                lines = text.split('\n')
+                title = lines[0][:200] if lines else text[:200]
+            
+            topic_articles.append({
+                "title": title,
+                "text": text,
+                "source_type": source_type,
+                "publisher": meta.get("publisher", ""),
+                "upvotes": meta.get("upvotes", 0),
+                "author": meta.get("author", "")
+            })
+    
+    if not topic_articles:
+        return "No articles found for this topic cluster."
+    
+    try:
+        institutional = [a for a in topic_articles if a['source_type'] == 'institutional']
+        social_and_comments = [a for a in topic_articles if a['source_type'] in ['social', 'comment']]
+        
+        news_samples = [a['text'][:800] for a in institutional[:5]]
+        social_samples = [a['text'][:500] for a in social_and_comments[:8]]
+        
+        context_parts = []
+        if news_samples:
+            context_parts.append("NEWS:\n" + "\n---\n".join(news_samples))
+        if social_samples:
+            context_parts.append("COMMUNITY:\n" + "\n---\n".join(social_samples))
+        
+        context = "\n\n".join(context_parts)
+        
+        prompt = f"""[INST] You are a friendly neighbors who is great at explaining news. Tell me the story of this topic: '{topic_label}'.
+
+Explain it in two simple paragraphs so even a layman can understand.
+Paragraph 1: Start with "Here's the gist:" and explain what's happening in clear, simple words.
+Paragraph 2: Explain why this matters to an average person and what people are saying about it.
+
+Rules:
+- NO jargon. NO complex financial terms.
+- Use a helpful, conversational tone.
+- Return ONLY the two-paragraph story.
+
+{context}
+[/INST]
+
+Story:"""
+        
+        summary = query_ollama(prompt)
+        if summary:
+            return summary.replace('*', '')
+    except Exception as e:
+        logger.warning(f"Ollama summary failed for topic {topic_id}: {e}")
 
     try:
-        genai.configure(api_key=api_key)
-        # Use gemini-2.0-flash as it's fast and effective for labeling
-        gemini_model = genai.GenerativeModel('gemini-2.0-flash')
-        
-        # Prepare content context
-        context = f"Keywords: {keyword_label}\n"
-        if sample_articles:
-            context += "Sample Titles:\n"
-            for art in sample_articles[:5]:
-                context += f"- {art.get('title')}\n"
-        
-        prompt = f"""
-        Analyze the following keywords and news titles belonging to a specific narrative cluster.
-        Generate a concise, descriptive, and media-style label for this narrative (max 6 words).
-        Provide only the label text, no prefixes like 'Label:' or 'Narrative:'.
-        
-        {context}
-        """
-        
-        response = gemini_model.generate_content(prompt)
-        llm_label = response.text.strip().strip('"').strip("'")
-        
-        if llm_label and len(llm_label) > 3:
-            logger.info(f"  ✓ Gemini labeled Topic {topic_id}: {llm_label}")
-            return llm_label
-            
-    except Exception as e:
-        logger.warning(f"Gemini labeling failed for topic {topic_id}: {e}")
-        
-    return keyword_label
-
+        topic_words = model.get_topic(topic_id)
+        keywords = [word for word, score in topic_words[:5]] if topic_words else []
+    except:
+        keywords = []
+    
+    comments = [a for a in topic_articles if a["source_type"] == "comment"]
+    social_posts = [a for a in topic_articles if a["source_type"] == "social"]
+    institutional = [a for a in topic_articles if a["source_type"] == "institutional"]
+    
+    keyword_str = ", ".join(keywords[:3]) if keywords else "various themes"
+    summary = f"'{topic_label}' cluster has {len(topic_articles)} items focused on {keyword_str}."
+    
+    if institutional and (social_posts or comments):
+        community_items = len(social_posts) + len(comments)
+        ratio = community_items / len(institutional)
+        if ratio > 2:
+            summary += f" Community engagement is {ratio:.1f}x higher than news coverage."
+    
+    if comments:
+        top_comment = sorted(comments, key=lambda x: x["upvotes"], reverse=True)[0]
+        snippet = top_comment["text"][:150].strip()
+        author = top_comment.get("author", "user")
+        summary += f' Top comment from {author}: "{snippet}..."'
+    
+    return summary
 
 def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6):
-    """
-    Detect emerging topics by comparing when they first appear in social vs institutional sources.
-    
-    A topic is "emerging" if:
-    - Social media discusses it BEFORE institutional news (social leads)
-    - The lag is significant (> lag_threshold_hours)
-    
-    Args:
-        topics: List of topic assignments
-        metadata: List of dicts with source_type, timestamp
-        topic_labels: Dict mapping topic_id to label
-        lag_threshold_hours: Minimum hours social must lead to be "emerging"
-        
-    Returns:
-        dict: Emergence analysis per topic
-    """
-    from collections import defaultdict
-    
-    # Group articles by topic
     topic_data = defaultdict(lambda: {"social": [], "institutional": []})
     
     for topic, meta in zip(topics, metadata):
-        if topic == -1:  # Skip outliers
+        if topic == -1:
             continue
         
-        source_type = meta.get("source_type")
-        if source_type not in ["social", "institutional"]:
-            source_type = "institutional"
+        stype = meta.get("source_type", "institutional")
+        if stype == "comment":
+            stype = "social"
+        elif stype not in ["social", "institutional"]:
+            stype = "institutional"
+            
         timestamp_str = meta.get("timestamp")
-        
         if not timestamp_str:
             continue
         
-        # Parse timestamp
         try:
             if isinstance(timestamp_str, str):
-                # Handle ISO format
                 ts = timestamp_str.replace('Z', '+00:00')
                 if '+' not in ts and 'T' in ts:
                     ts = ts + '+00:00'
@@ -298,7 +403,7 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
         except (ValueError, TypeError):
             continue
         
-        topic_data[topic][source_type].append({
+        topic_data[topic][stype].append({
             "timestamp": timestamp,
             "source": meta.get("source", ""),
             "publisher": meta.get("publisher", ""),
@@ -306,8 +411,9 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
             "num_comments": meta.get("num_comments", 0)
         })
     
-    # Analyze emergence for each topic
     emergence_signals = {}
+    now = datetime.now(timezone.utc)
+    recent_window = timedelta(hours=3)
     
     for topic_id, sources in topic_data.items():
         social_posts = sources["social"]
@@ -316,16 +422,13 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
         social_count = len(social_posts)
         news_count = len(news_articles)
         
-        # Calculate engagement metrics
         total_upvotes = sum(p["upvotes"] for p in social_posts)
         total_comments = sum(p["num_comments"] for p in social_posts)
         avg_engagement = (total_upvotes + total_comments) / max(social_count, 1)
         
-        # Get first appearance timestamps
         social_first = min((p["timestamp"] for p in social_posts), default=None) if social_posts else None
         news_first = min((a["timestamp"] for a in news_articles), default=None) if news_articles else None
         
-        # Calculate lag
         lag_hours = None
         emergence_type = "unknown"
         
@@ -334,15 +437,15 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
             lag_hours = lag_seconds / 3600
             
             if lag_hours > lag_threshold_hours:
-                emergence_type = "emerging"  # Social led significantly
+                emergence_type = "emerging"
             elif lag_hours < -lag_threshold_hours:
-                emergence_type = "institutional_led"  # News led significantly
+                emergence_type = "institutional_led"
             else:
-                emergence_type = "simultaneous"  # Nearly simultaneous
+                emergence_type = "simultaneous"
         elif social_first and not news_first:
-            emergence_type = "social_only"  # Only on social media
+            emergence_type = "social_only"
         elif news_first and not social_first:
-            emergence_type = "news_only"  # Only in news
+            emergence_type = "news_only"
             
         if social_count > 0:
             if avg_engagement > 100:
@@ -350,34 +453,18 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
             elif social_count > news_count * 5 and news_count > 0:
                 emergence_type = "high_buzz_ratio"
         
-        # --- NEW: Temporal Velocity Logic ---
-        now = datetime.now(timezone.utc)
-        recent_window = timedelta(hours=3)
-        
         recent_social = [p for p in social_posts if now - p["timestamp"] <= recent_window]
         recent_news = [a for a in news_articles if now - a["timestamp"] <= recent_window]
         
-        recent_social_count = len(recent_social)
-        recent_news_count = len(recent_news)
-        
-        # Velocity = What % of total activity happened in the last 3 hours?
-        social_velocity = (recent_social_count / social_count) if social_count > 0 else 0
-        news_velocity = (recent_news_count / news_count) if news_count > 0 else 0
+        social_velocity = (len(recent_social) / social_count) if social_count > 0 else 0
         
         recent_engagement = sum(p["upvotes"] + p["num_comments"] for p in recent_social)
         engagement_velocity = (recent_engagement / (total_upvotes + total_comments)) if (total_upvotes + total_comments) > 0 else 0
         
-        # Calculate Power Score (0-100)
-        # Components: 
-        # - Time Lag (30%)
-        # - Volume Ratio (20%) 
-        # - Engagement Intensity (20%)
-        # - Velocity/Growth (30%)
-        
         lag_score = min(max(lag_hours or 0, 0), 24) / 24 * 30 if lag_hours else 0
         volume_score = min(social_count / max(news_count * 2, 1), 1.0) * 20
         engagement_score = min(avg_engagement / 500, 1.0) * 20
-        velocity_score = min((social_velocity + engagement_velocity) * 2, 1.0) * 30 # x2 because 3h is 1/8 of day, 0.5 is very high growth
+        velocity_score = min((social_velocity + engagement_velocity) * 2, 1.0) * 30
         
         power_score = round(lag_score + volume_score + engagement_score + velocity_score, 1)
         
@@ -385,8 +472,8 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
             "topic_label": topic_labels.get(topic_id, f"Topic {topic_id}"),
             "social_count": social_count,
             "news_count": news_count,
-            "recent_social_count": recent_social_count,
-            "recent_news_count": recent_news_count,
+            "recent_social_count": len(recent_social),
+            "recent_news_count": len(recent_news),
             "volume_ratio": round(social_count / max(news_count, 1), 2),
             "avg_engagement": round(avg_engagement, 1),
             "social_velocity": round(social_velocity, 2),
@@ -403,109 +490,206 @@ def detect_emerging_topics(topics, metadata, topic_labels, lag_threshold_hours=6
     
     return emergence_signals
 
-
 def run_bertopic(limit=None):
-    """
-    Run BERTopic with on-the-fly embedding generation and emergence detection.
+    from supabase_client import update_article_topics, save_topic_metadata
     
-    Args:
-        limit: Maximum number of articles to process (None = all)
-        
-    Returns:
-        dict: Statistics about topics found including emergence signals
-    """
-    # Fetch articles and generate embeddings
     texts, embeddings, ids, metadata, embedding_model = fetch_articles_and_embed(limit)
     
     if not texts:
-        raise RuntimeError("No articles found in Firebase.")
+        raise RuntimeError("No articles found in database.")
     
     if len(texts) < 10:
         raise RuntimeError(f"Insufficient articles. Found {len(texts)}, need at least 10.")
     
-    logger.info(f"Starting BERTopic on {len(texts)} articles...")
+    source_counts = {"institutional": 0, "social": 0, "comment": 0}
+    for meta in metadata:
+        stype = meta.get("source_type", "institutional")
+        source_counts[stype] = source_counts.get(stype, 0) + 1
     
-    # Build and fit model
-    model = build_model(n_documents=len(texts), embedding_model=embedding_model)
+    logger.info(f"Starting BERTopic on {len(texts)} articles")
     
-    logger.info("Fitting BERTopic model...")
-    topics, probs = model.fit_transform(texts, embeddings)
+    # Identify institutional (news) vs non-institutional (social/comment)
+    news_indices = [i for i, m in enumerate(metadata) if m.get("source_type") == "institutional"]
+    social_indices = [i for i, m in enumerate(metadata) if m.get("source_type") != "institutional"]
+    
+    if news_indices and len(news_indices) > 30:
+        logger.info(f"Using {len(news_indices)} news articles as centroids...")
+        model = build_model(n_documents=len(news_indices), embedding_model=embedding_model)
+        
+        news_texts = [texts[i] for i in news_indices]
+        news_embeddings = embeddings[news_indices]
+        
+        # Fit on news only to establish centroids
+        logger.info("Fitting model on news articles...")
+        topics_news, probs_news = model.fit_transform(news_texts, news_embeddings)
+        
+        # Transform social/comments to map them to news clusters
+        logger.info(f"Mapping {len(social_indices)} social items to news centroids...")
+        social_texts = [texts[i] for i in social_indices]
+        social_embeddings = embeddings[social_indices]
+        topics_social, probs_social = model.transform(social_texts, social_embeddings)
+        
+        # Reassemble results in original order
+        topics = [0] * len(texts)
+        if probs_news is not None:
+            probs = np.zeros((len(texts), probs_news.shape[1])) if len(probs_news.shape) > 1 else [0.0] * len(texts)
+        else:
+            probs = [None] * len(texts)
+            
+        for i, idx in enumerate(news_indices):
+            topics[idx] = topics_news[i]
+            if probs_news is not None:
+                probs[idx] = probs_news[i]
+            
+        for i, idx in enumerate(social_indices):
+            topics[idx] = topics_social[i]
+            if probs_social is not None:
+                probs[idx] = probs_social[i]
+        
+    else:
+        logger.info("Fitting on all documents (standard mode because of insufficient news)...")
+        model = build_model(n_documents=len(texts), embedding_model=embedding_model)
+        topics, probs = model.fit_transform(texts, embeddings)
     
     unique_topics = set(t for t in topics if t != -1)
     logger.info(f"Found {len(unique_topics)} topics")
     
-    # Generate high-quality labels
-    logger.info("Generating topic labels (Gemini AI + Keywords)...")
+    topic_composition = defaultdict(lambda: {"institutional": 0, "social": 0, "comment": 0})
+    for topic, meta in zip(topics, metadata):
+        stype = meta.get("source_type", "institutional")
+        topic_composition[topic][stype] += 1
+    
+    logger.info("Generating topic labels with LLM...")
     topic_labels = {}
     
-    # We need to temporarily save topics to Firestore or use in-memory titles to get samples
-    # For efficiency, we'll build a quick mapping of topic -> titles
     topic_to_titles = {}
     for text, topic in zip(texts, topics):
         if topic not in topic_to_titles:
             topic_to_titles[topic] = []
-        topic_to_titles[topic].append({"title": text.split('\n')[0][:200]}) # Approx title
+        topic_to_titles[topic].append({"title": text.split('\n')[0][:200]})
     
     for topic_id in sorted(set(topics)):
         samples = topic_to_titles.get(topic_id, [])
-        label = generate_topic_label(topic_id, model, sample_articles=samples)
+        label = generate_topic_label_with_llm(topic_id, model, sample_articles=samples)
         topic_labels[topic_id] = label
         logger.info(f"  Topic {topic_id}: {label}")
     
-    # Calculate statistics
     topic_counts = {}
     for t in topics:
         topic_counts[t] = topic_counts.get(t, 0) + 1
     
-    largest_topic_pct = max(topic_counts.values()) / len(topics) * 100
-    
-    # Store results in Supabase
-    logger.info("Saving topic assignments and labels to Supabase...")
+    logger.info("Saving topic assignments to Supabase...")
     
     topic_confidences = []
-    topic_label_list = []
     embedding_list = []
     
     for prob, emb in zip(probs, embeddings):
         topic_confidences.append(float(np.max(prob)) if prob is not None else 0.0)
         embedding_list.append(emb.tolist())
     
-    # Batch update articles
     update_article_topics(ids, topics, topic_confidences, embedding_list)
-    logger.info("✓ Topic assignments and labels saved to Supabase")
+    logger.info("✓ Topic assignments saved")
     
-    # Detect emerging topics
-    logger.info("Analyzing topic emergence patterns...")
+    logger.info("Analyzing emergence patterns...")
     emergence_signals = detect_emerging_topics(topics, metadata, topic_labels)
     
     emerging_count = sum(1 for e in emergence_signals.values() if e["is_emerging"])
     logger.info(f"✓ Found {emerging_count} emerging topics")
     
+    logger.info("Generating LLM narratives...")
+    
+    topic_summaries = {}
+    for topic_id in sorted(set(topics)):
+        summary = generate_topic_narrative_with_llm(
+            topic_id, model, texts, topics, metadata, 
+            topic_labels.get(topic_id, f"Topic {topic_id}")
+        )
+        topic_summaries[topic_id] = summary
+    
+    # 1. Prepare Metadata and Apply Quality Filters
     metadata_to_save = []
+    topics_to_keep = set()
+    
     for topic_id, signal in emergence_signals.items():
-        # Correctly sum social and news counts for total articles
-        total_count = signal.get("social_count", 0) + signal.get("news_count", 0)
+        if topic_id == -1: continue
         
+        total_count = signal.get("social_count", 0) + signal.get("news_count", 0)
+        summary = topic_summaries.get(topic_id, "")
+        label = signal.get("topic_label", "").lower()
+        
+        # QUALITY FILTER: Discard noisy social-only topics
+        if signal.get("news_count", 0) == 0:
+             is_template = "focused on" in summary.lower() and len(summary) < 200
+             is_meta_label = any(nt in label for nt in ["comment", "video", "post", "title"])
+             is_low_volume = total_count < 15
+             
+             if is_template or is_meta_label or is_low_volume:
+                 logger.info(f"  ! Filtering noisy social topic {topic_id} | Label: {label} | Count: {total_count}")
+                 continue
+                 
         metadata_to_save.append({
             "topic_id": int(topic_id),
             "label": signal.get("topic_label"),
-            "summary": signal.get("summary", ""),
+            "summary": summary,
             "articles_count": total_count,
             "power_score": float(signal.get("power_score", 0.0)),
-            "momentum": float(signal.get("momentum", 0.0)),
-            "velocity": float(signal.get("velocity", 0.0)),
+            "momentum": float(signal.get("social_velocity", 0.0)),
+            "velocity": float(signal.get("engagement_velocity", 0.0)),
             "social_volume": int(signal.get("social_count", 0)),
             "institutional_volume": int(signal.get("news_count", 0)),
             "emergence_flag": signal.get("emergence_type", "stable"),
             "last_updated": datetime.now(timezone.utc).isoformat()
         })
+        topics_to_keep.add(int(topic_id))
     
+    # 2. Save Topic Metadata FIRST (satisfies Foreign Key)
+    from supabase_client import save_topic_metadata
     save_topic_metadata(metadata_to_save)
     
-    # Statistics
+    # 3. Save Emerging Articles ONLY for kept topics
+    from supabase_client import save_emerging_articles
+    emerging_articles_to_save = []
+    
+    for topic_id, signal in emergence_signals.items():
+        # Only save articles if the topic wasn't filtered out
+        if int(topic_id) in topics_to_keep and signal.get("is_emerging"):
+            topic_docs = []
+            for tid, aid, text, meta in zip(topics, ids, texts, metadata):
+                if tid == topic_id:
+                    stype = meta.get("source_type", "institutional")
+                    display_title = text.split('\n')[0][:200]
+                    
+                    if stype == "comment" and "Comment on" in display_title:
+                        display_title = text[:150].strip() + "..."
+                    
+                    topic_docs.append({
+                        "content_hash": aid,
+                        "title": display_title,
+                        "source": meta.get("source", ""),
+                        "power_score": signal.get("power_score", 0.0),
+                        "emergence_flag": signal.get("emergence_type", "stable"),
+                        "topic_id": int(topic_id),
+                        "saved_at": datetime.now(timezone.utc).isoformat(),
+                        "is_inst": 1 if stype == "institutional" else 0,
+                        "text_len": len(text)
+                    })
+            
+            # SORTING LOGIC:
+            # 1. Institutional news first (is_inst=1)
+            # 2. Then by content length (proxy for quality/detail)
+            topic_docs.sort(key=lambda x: (x["is_inst"], x["text_len"]), reverse=True)
+            
+            # Remove helper fields and add to save list
+            for d in topic_docs[:15]:
+                d.pop("is_inst", None)
+                d.pop("text_len", None)
+                emerging_articles_to_save.append(d)
+            
+    if emerging_articles_to_save:
+        save_emerging_articles(emerging_articles_to_save)
+    
     outlier_count = sum(1 for t in topics if t == -1)
     
-    # Get keywords for each topic
     topic_keywords = {}
     for topic_id in sorted(set(topics)):
         if topic_id != -1:
@@ -519,33 +703,31 @@ def run_bertopic(limit=None):
         "outliers": outlier_count,
         "outlier_ratio": round(outlier_count / len(topics), 3),
         "largest_topic_size": max(topic_counts.values()),
-        "largest_topic_pct": round(largest_topic_pct, 1),
+        "largest_topic_pct": round(max(topic_counts.values()) / len(topics) * 100, 1),
         "topic_distribution": {k: v for k, v in sorted(topic_counts.items())},
         "topic_labels": topic_labels,
         "topic_keywords": topic_keywords,
+        "topic_summaries": topic_summaries,
+        "topic_composition": {k: dict(v) for k, v in topic_composition.items()},
         "emergence_signals": emergence_signals,
-        "emerging_topics_count": emerging_count
+        "emerging_topics_count": emerging_count,
+        "source_breakdown": source_counts
     }
     
-    logger.info(f"✓ BERTopic Results:")
-    logger.info(f"  - Documents: {stats['documents']}")
-    logger.info(f"  - Topics found: {stats['topics_found']}")
-    logger.info(f"  - Outliers: {stats['outliers']} ({stats['outlier_ratio']*100:.1f}%)")
-    logger.info(f"  - Emerging topics: {emerging_count}")
+    logger.info(f"✓ Complete: {stats['documents']} docs, {stats['topics_found']} topics, {emerging_count} emerging")
     
     return stats
 
-
 def get_topic_summary():
-    """Get topic distribution with labels from Supabase."""
+    from supabase_client import get_supabase
+    
     supabase = get_supabase()
     
     try:
-        # Fetch all articles with a topic assignment
-        response = supabase.table(COLLECTION).select("topic, topic_label").not_.is_("topic", "null").execute()
+        response = supabase.table("news_articles").select("topic").not_.is_("topic", "null").execute()
         docs = response.data if response.data else []
     except Exception as e:
-        logger.error(f"Supabase summary query failed: {e}")
+        logger.error(f"Query failed: {e}")
         docs = []
     
     summary = {}
@@ -559,18 +741,15 @@ def get_topic_summary():
             summary[t] = summary.get(t, 0) + 1
             topic_labels[t] = label
     
-    return {
-        "counts": summary,
-        "labels": topic_labels
-    }
-
+    return {"counts": summary, "labels": topic_labels}
 
 def get_topic_details(topic_id, limit=5):
-    """Get sample articles and statistics for a specific topic from Supabase."""
+    from supabase_client import get_supabase
+    
     supabase = get_supabase()
     
     try:
-        response = supabase.table(COLLECTION)\
+        response = supabase.table("news_articles")\
             .select("*")\
             .eq("topic", topic_id)\
             .order("topic_confidence", desc=True)\
@@ -578,7 +757,7 @@ def get_topic_details(topic_id, limit=5):
             .execute()
         docs = response.data if response.data else []
     except Exception as e:
-        logger.error(f"Supabase topic details query failed: {e}")
+        logger.error(f"Query failed: {e}")
         docs = []
     
     samples = []
@@ -610,129 +789,24 @@ def get_topic_details(topic_id, limit=5):
         "max_confidence": round(max(confidences), 3) if confidences else None
     }
 
-
 def get_emerging_topics(article_limit=3):
-    """Get all topics flagged as emerging from Supabase, with sample articles."""
     from supabase_client import get_topic_metadata
     
-    # In Supabase/SQL version, we filter in memory or we could update the SQL client
-    # For now, get all and filter to maintain similarity with the Firestore logic
     all_metadata = get_topic_metadata()
     
     emerging = []
     for data in all_metadata:
-        # Inclusive filter: any topic with significant power or an emergence flag
         power_score = data.get("power_score") or 0.0
         flag = (data.get("emergence_flag") or "").lower()
         
         if power_score > 30 or (flag and flag not in ["stable", "outlier", "unknown"]):
             topic_id = data.get("topic_id")
             
-            # Fetch sample articles for this emerging topic
             details = get_topic_details(topic_id, limit=article_limit)
             data["articles"] = details.get("samples", [])
             data["is_emerging"] = True
             
             emerging.append(data)
     
-    # Sort by Power Score (highest power = most emerging/viral)
     emerging.sort(key=lambda x: x.get("power_score") or 0, reverse=True)
     return emerging
-
-
-if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s [%(levelname)s] %(name)s: %(message)s'
-    )
-    
-    try:
-        print("\n" + "="*70)
-        print("RUNNING BERTOPIC - TOPIC MODELING + EMERGENCE DETECTION")
-        print("="*70 + "\n")
-        
-        stats = run_bertopic(limit=None)
-        
-        print("\n" + "="*70)
-        print("BERTOPIC RESULTS")
-        print("="*70)
-        print(f"Documents processed: {stats['documents']}")
-        print(f"Topics found: {stats['topics_found']}")
-        print(f"Outliers: {stats['outliers']} ({stats['outlier_ratio']*100:.1f}%)")
-        print(f"Emerging topics: {stats['emerging_topics_count']}")
-        
-        print("\n" + "="*70)
-        print("DISCOVERED TOPICS")
-        print("="*70 + "\n")
-        
-        for topic_id, label in sorted(stats['topic_labels'].items()):
-            if topic_id == -1:
-                continue
-            count = stats['topic_distribution'].get(topic_id, 0)
-            pct = count / stats['documents'] * 100
-            print(f"Topic {topic_id}: {label}")
-            print(f"  📊 {count} articles ({pct:.1f}%)")
-            
-            # Print top keywords
-            if 'topic_keywords' in stats and topic_id in stats['topic_keywords']:
-                keywords = stats['topic_keywords'][topic_id]
-                print(f"  🔑 Keywords: {', '.join(keywords)}")
-            
-            # Print emergence info
-            if 'emergence_signals' in stats and topic_id in stats['emergence_signals']:
-                e = stats['emergence_signals'][topic_id]
-                print(f"  📱 Social: {e['social_count']} | 📰 News: {e['news_count']} | Ratio: {e['volume_ratio']}")
-                print(f"  🔥 Engagement: {e['avg_engagement']} (avg) | ⚡ Power Score: {e['power_score']}")
-                print(f"  📈 Velocity: Social {int(e['social_velocity']*100)}% | Engage {int(e['engagement_velocity']*100)}% (last 3h)")
-                if e['lag_hours'] is not None:
-                    if e['lag_hours'] > 0:
-                        print(f"  ⏱️  Social led by {e['lag_hours']:.1f}h")
-                    else:
-                        print(f"  ⏱️  News led by {abs(e['lag_hours']):.1f}h")
-                if e['is_emerging']:
-                    print(f"  🚀 EMERGING TOPIC")
-                print(f"  📋 Type: {e['emergence_type']}")
-            print()
-        
-        outlier_count = stats['topic_distribution'].get(-1, 0)
-        if outlier_count > 0:
-            outlier_pct = outlier_count / stats['documents'] * 100
-            print(f"Topic -1: {stats['topic_labels'].get(-1, 'Outliers')}")
-            print(f"  📊 {outlier_count} articles ({outlier_pct:.1f}%)\n")
-        
-        # Emergence Summary
-        if stats.get('emergence_signals'):
-            print("="*70)
-            print("🚀 EMERGING TOPICS SUMMARY")
-            print("="*70 + "\n")
-            
-            emerging = [
-                (tid, e) for tid, e in stats['emergence_signals'].items() 
-                if e['is_emerging']
-            ]
-            
-            if emerging:
-                for topic_id, e in sorted(emerging, key=lambda x: x[1].get('power_score') or 0, reverse=True):
-                    print(f"Topic {topic_id}: {e['topic_label']}")
-                    print(f"  Power Score: {e['power_score']} ⚡")
-                    print(f"  Growth: Social +{int(e['social_velocity']*100)}% | Engage +{int(e['engagement_velocity']*100)}% (last 3h)")
-                    print(f"  Social: {e['social_count']} posts | News: {e['news_count']} articles")
-                    if e['lag_hours']:
-                        print(f"  Social led by {e['lag_hours']:.1f} hours")
-                    elif e['emergence_type'].endswith('social_only'):
-                        print(f"  ⚠️  Social-only (not yet in news)")
-                    
-                    if e.get('articles'):
-                        print(f"  📖 Sample Articles:")
-                        for art in e['articles']:
-                            print(f"    - {art['title']} [{art['source']}]")
-                    print()
-            else:
-                print("No emerging topics detected in this batch.\n")
-        
-        print("="*70)
-        print("✅ Done!")
-        print("="*70)
-        
-    except Exception as e:
-        logger.error(f"Error: {e}", exc_info=True)

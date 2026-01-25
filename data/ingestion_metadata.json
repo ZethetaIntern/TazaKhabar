@@ -1,45 +1,45 @@
 {
-  "total_articles": 115,
-  "articles_added": 56,
+  "total_articles": 601,
+  "articles_added": 19,
   "articles_rejected": 0,
-  "last_updated": "2026-01-24T13:20:29.220805+00:00",
+  "last_updated": "2026-01-24T20:45:34.482130+00:00",
   "publisher_distribution": {
-    "r/stocks": 17,
-    "r/Silverbugs": 15,
-    "r/investing": 8,
+    "BBC News": 121,
+    "r/stocks": 63,
+    "Al Jazeera English": 36,
+    "r/Gold": 35,
+    "r/economy": 34,
+    "r/Silverbugs": 34,
+    "r/investing": 33,
+    "r/WallStreetSilver": 32,
+    "r/commodities": 17,
+    "economictimes_indiatimes": 13,
+    "Wired": 10,
+    "benzinga": 9,
+    "TechCrunch": 9,
+    "Seeking Alpha Silver": 8,
+    "dailymailuk": 8,
     "euronews": 8,
+    "google": 8,
     "r/mining": 7,
-    "r/WallStreetSilver": 6,
-    "google": 6,
-    "channelnewsasia": 5,
-    "dailymailuk": 4,
-    "hindustantimes": 4,
-    "chinanationalnews": 4,
-    "r/Commodities": 3,
-    "skysports": 3,
-    "yahoo": 2,
-    "9to5mac": 2,
-    "indianexpress": 2,
-    "news": 1,
-    "economictimes_indiatimes": 1,
-    "timesnownews": 1,
-    "scotsman": 1
+    "CNN": 7,
+    "abcnews": 6
   },
   "country_distribution": {
-    "": 56,
-    "us": 10,
+    "": 461,
+    "in": 40,
+    "us": 39,
+    "gb": 31,
     "au": 10,
     "cn": 10,
-    "gb": 10,
-    "de": 10,
-    "in": 9
+    "de": 10
   },
   "quality_metrics": {
-    "avg_quality_score": 0.9947826086956523,
-    "avg_word_count": 58.12173913043478
+    "avg_quality_score": 0.9840266222961732,
+    "avg_word_count": 52.62229617304492
   },
   "temporal_coverage": {
-    "oldest": "2026-01-19 04:42:41+00:00",
-    "newest": "2026-01-24 12:37:22+00:00"
+    "oldest": "2026-01-04 23:20:20+00:00",
+    "newest": "2026-01-24 19:46:05+00:00"
   }
 }

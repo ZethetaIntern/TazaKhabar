@@ -1,50 +1,84 @@
-"""
-Standalone Verification Script for Reddit Fetching
-"""
+# emerging_topics.py
+from datetime import datetime, timedelta
 import logging
-import sys
-import os
+from supabase_client import get_supabase
 
-# Add parent directory to path to import ingestion modules
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-from ingestion.collect_news import RedditFetcher, RateLimiter, Config
 
-def test_reddit_fetch():
-    # Setup minimal logging
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-    logger = logging.getLogger("test_reddit")
-    
-    # Initialize components
-    rate_limiter = RateLimiter(initial_delay=0.1)
-    
-    # Test subreddits
-    test_subs = ['Silverbugs', 'WallStreetSilver']
-    fetcher = RedditFetcher(
-        subreddits=test_subs,
-        post_limit=5,
-        logger=logger,
-        rate_limiter=rate_limiter
+def get_emerging_topics(
+    article_limit: int = 3,
+    hours_window: int = 12,
+    topic_limit: int = 5
+):
+    """
+    Fetch emerging topics from Supabase emerging_news table.
+    """
+
+    print("\n>>> get_emerging_topics() STARTED")
+
+    # 1. Init Supabase
+    supabase = get_supabase()
+    print(">>> Supabase client initialized")
+
+    # 2. Time window
+    since_ts = (datetime.utcnow() - timedelta(hours=hours_window)).isoformat()
+    print(">>> Fetching rows since:", since_ts)
+
+    # 3. Query Supabase
+    response = (
+        supabase
+        .table("emerging_news")
+        .select(
+            "topic_id, title, source, power_score, saved_at"
+        )
+        .eq("emergence_flag", "viral_emerging")
+        .gte("saved_at", since_ts)
+        .order("power_score", desc=True)
+        .order("saved_at", desc=True)
+        .limit(200)
+        .execute()
     )
-    
-    print("\n" + "="*50)
-    print("STARTING REDDIT FETCH VERIFICATION")
-    print("="*50)
-    
-    articles = fetcher.fetch()
-    
-    print("\n" + "="*50)
-    print(f"FETCHED {len(articles)} ARTICLES")
-    print("="*50)
-    
-    for i, art in enumerate(articles):
-        print(f"\n[{i+1}] {art.title[:70]}...")
-        print(f"    Source: {art.publisher}")
-        print(f"    Type: {art.source_type}")
-        print(f"    Upvotes: {art.upvotes}")
-        print(f"    Comments: {art.num_comments}")
-        print(f"    Timestamp: {art.timestamp}")
-        print("-" * 30)
 
-if __name__ == "__main__":
-    test_reddit_fetch()
+    rows = response.data or []
+    print(f">>> Rows fetched from Supabase: {len(rows)}")
+
+    if not rows:
+        print(">>> NO EMERGING ROWS FOUND")
+        return []
+
+    # 4. Group by topic_id
+    topics = {}
+
+    for row in rows:
+        tid = row["topic_id"]
+
+        if tid not in topics:
+            topics[tid] = {
+                "topic_id": tid,
+                "topic_label": f"Topic {tid}",
+                "power_score": row["power_score"],
+                "last_seen": row["saved_at"],
+                "articles": []
+            }
+
+        if len(topics[tid]["articles"]) < article_limit:
+            topics[tid]["articles"].append({
+                "title": row["title"],
+                "source": row["source"],
+                "power_score": row["power_score"],
+                "saved_at": row["saved_at"]
+            })
+
+    # 5. Sort topics
+    emerging_topics = sorted(
+        topics.values(),
+        key=lambda x: (x["power_score"], x["last_seen"]),
+        reverse=True
+    )
+
+    print(f">>> Unique emerging topics formed: {len(emerging_topics)}")
+
+    print(">>> get_emerging_topics() FINISHED\n")
+    return emerging_topics[:topic_limit]
