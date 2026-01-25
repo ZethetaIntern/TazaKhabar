@@ -41617,3 +41617,141 @@ postgrest.exceptions.APIError: {'message': 'insert or update on table "emerging_
 2026-01-25 10:54:18,926 [INFO] bertopic_service: Generating embeddings...
 2026-01-25 10:54:18,927 [INFO] bertopic_service: Loading embedding model on cpu...
 2026-01-25 10:54:18,930 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-25 10:55:18,150 [INFO] __main__: ============================================================
+2026-01-25 10:55:18,150 [INFO] __main__: Narrative Intelligence API Server v3.2
+2026-01-25 10:55:18,150 [INFO] __main__: Autonomous narrative discovery using BERTopic
+2026-01-25 10:55:18,150 [INFO] __main__: Starting server on 0.0.0.0:5000
+2026-01-25 10:55:18,150 [INFO] __main__: Debug mode: False
+2026-01-25 10:55:18,150 [INFO] __main__: ============================================================
+2026-01-25 10:55:18,164 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.130.121.52:5000
+2026-01-25 10:55:18,165 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-01-25 10:55:21,209 [INFO] __main__: -> POST /topics/run
+2026-01-25 10:55:21,210 [INFO] __main__: Starting background narrative discovery (limit=None)
+2026-01-25 10:55:21,211 [INFO] __main__: Starting background narrative discovery (limit=None)
+2026-01-25 10:55:21,212 [INFO] __main__: <- POST /topics/run (0.0s)
+2026-01-25 10:55:21,213 [INFO] werkzeug: 127.0.0.1 - - [25/Jan/2026 10:55:21] "[35m[1mPOST /topics/run HTTP/1.1[0m" 202 -
+2026-01-25 10:55:21,844 [INFO] supabase_client: Supabase client initialized
+2026-01-25 10:55:21,844 [INFO] bertopic_service: Fetching articles from Supabase...
+2026-01-25 10:55:22,922 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=0&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:22,941 [INFO] bertopic_service:   ✓ Batch 0-499: 500 items (total: 500)
+2026-01-25 10:55:23,102 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=500&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:23,121 [INFO] bertopic_service:   ✓ Batch 500-999: 500 items (total: 1000)
+2026-01-25 10:55:23,405 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=1000&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:23,424 [INFO] bertopic_service:   ✓ Batch 1000-1499: 500 items (total: 1500)
+2026-01-25 10:55:23,597 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=1500&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:23,615 [INFO] bertopic_service:   ✓ Batch 1500-1999: 500 items (total: 2000)
+2026-01-25 10:55:23,786 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=2000&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:23,806 [INFO] bertopic_service:   ✓ Batch 2000-2499: 500 items (total: 2500)
+2026-01-25 10:55:24,371 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=2500&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:24,389 [INFO] bertopic_service:   ✓ Batch 2500-2999: 500 items (total: 3000)
+2026-01-25 10:55:24,463 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=3000&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:24,484 [INFO] bertopic_service:   ✓ Batch 3000-3499: 500 items (total: 3500)
+2026-01-25 10:55:24,647 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=3500&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:24,669 [INFO] bertopic_service:   ✓ Batch 3500-3999: 500 items (total: 4000)
+2026-01-25 10:55:24,745 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=4000&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:24,767 [INFO] bertopic_service:   ✓ Batch 4000-4499: 500 items (total: 4500)
+2026-01-25 10:55:24,945 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=4500&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:24,977 [INFO] bertopic_service:   ✓ Batch 4500-4999: 500 items (total: 5000)
+2026-01-25 10:55:25,036 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=text%2Ccontent_hash%2Csource_type%2Ctimestamp%2Csource%2Cpublisher%2Cupvotes%2Cnum_comments&order=timestamp.desc&offset=5000&limit=500 "HTTP/2 200 OK"
+2026-01-25 10:55:25,042 [INFO] bertopic_service:   ✓ Batch 5000-5499: 109 items (total: 5109)
+2026-01-25 10:55:25,175 [INFO] bertopic_service: ✓ Fetched 4937 articles: 258 inst | 401 social | 4278 comments
+2026-01-25 10:55:25,175 [INFO] bertopic_service: Generating embeddings...
+2026-01-25 10:55:25,176 [INFO] bertopic_service: Loading embedding model on cpu...
+2026-01-25 10:55:25,179 [INFO] sentence_transformers.SentenceTransformer: Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2026-01-25 10:55:38,823 [INFO] bertopic_service:   Embedded 320/4937 documents
+2026-01-25 10:55:47,910 [INFO] bertopic_service:   Embedded 640/4937 documents
+2026-01-25 10:55:57,808 [INFO] bertopic_service:   Embedded 960/4937 documents
+2026-01-25 10:56:08,059 [INFO] bertopic_service:   Embedded 1280/4937 documents
+2026-01-25 10:56:17,849 [INFO] bertopic_service:   Embedded 1600/4937 documents
+2026-01-25 10:56:28,090 [INFO] bertopic_service:   Embedded 1920/4937 documents
+2026-01-25 10:56:35,711 [INFO] bertopic_service:   Embedded 2240/4937 documents
+2026-01-25 10:56:45,701 [INFO] bertopic_service:   Embedded 2560/4937 documents
+2026-01-25 10:56:54,741 [INFO] bertopic_service:   Embedded 2880/4937 documents
+2026-01-25 10:57:02,736 [INFO] bertopic_service:   Embedded 3200/4937 documents
+2026-01-25 10:57:13,364 [INFO] bertopic_service:   Embedded 3520/4937 documents
+2026-01-25 10:57:23,727 [INFO] bertopic_service:   Embedded 3840/4937 documents
+2026-01-25 10:57:33,441 [INFO] bertopic_service:   Embedded 4160/4937 documents
+2026-01-25 10:57:43,414 [INFO] bertopic_service:   Embedded 4480/4937 documents
+2026-01-25 10:57:53,720 [INFO] bertopic_service:   Embedded 4800/4937 documents
+2026-01-25 10:57:58,229 [INFO] bertopic_service: ✓ Generated 4937 embeddings
+2026-01-25 10:57:58,233 [INFO] bertopic_service: Starting BERTopic on 4937 articles
+2026-01-25 10:57:58,234 [INFO] bertopic_service: Using 258 news articles as centroids...
+2026-01-25 10:57:58,234 [INFO] bertopic_service: Building model for 258 documents...
+2026-01-25 10:57:58,265 [INFO] bertopic_service: Fitting model on news articles...
+2026-01-25 10:58:09,873 [INFO] bertopic_service: Mapping 4679 social items to news centroids...
+2026-01-25 10:58:17,355 [INFO] bertopic_service: Found 3 topics
+2026-01-25 10:58:17,355 [INFO] bertopic_service: Generating topic labels with LLM...
+2026-01-25 10:58:17,360 [INFO] bertopic_service:   Topic -1: Outliers (Diverse Topics)
+2026-01-25 10:58:23,592 [INFO] bertopic_service:   Topic 0: Global Economy in Crisis
+2026-01-25 10:58:24,135 [INFO] bertopic_service:   Topic 1: Abe Kitna Sasta
+2026-01-25 10:58:24,499 [INFO] bertopic_service:   Topic 2: Gold Mining CEOs Speak
+2026-01-25 10:58:24,500 [INFO] bertopic_service: Saving topic assignments to Supabase...
+2026-01-25 10:58:25,063 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?select=%2A&limit=1 "HTTP/2 200 OK"
+2026-01-25 10:58:26,274 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:29,123 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:31,033 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:31,748 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:32,875 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:33,896 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:34,913 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:36,066 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:37,296 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:38,356 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:39,731 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:40,624 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:42,480 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:43,539 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:45,071 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:46,042 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:46,888 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:48,966 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:49,761 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:50,496 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:51,841 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:52,864 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:53,525 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:54,915 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:55,954 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:57,206 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:58:58,874 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:00,744 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:03,240 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:04,562 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:05,675 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:06,653 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:08,492 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:09,875 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:10,958 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:11,987 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:13,275 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:14,256 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:17,342 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:19,704 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:20,839 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:22,000 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:23,301 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:24,532 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:25,868 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:26,477 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:27,674 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:28,834 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:29,701 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:30,332 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/news_articles?columns=%22topic_confidence%22%2C%22embedding%22%2C%22is_embedded%22%2C%22topic%22%2C%22content_hash%22 "HTTP/2 200 OK"
+2026-01-25 10:59:30,614 [INFO] supabase_client: Successfully updated 4937 articles with topic data via chunked upsert
+2026-01-25 10:59:30,616 [INFO] bertopic_service: ✓ Topic assignments saved
+2026-01-25 10:59:30,617 [INFO] bertopic_service: Analyzing emergence patterns...
+2026-01-25 10:59:30,623 [INFO] bertopic_service: ✓ Found 3 emerging topics
+2026-01-25 10:59:30,624 [INFO] bertopic_service: Generating LLM narratives...
+2026-01-25 10:59:41,458 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/topic_metadata?columns=%22articles_count%22%2C%22last_updated%22%2C%22power_score%22%2C%22topic_id%22%2C%22institutional_volume%22%2C%22momentum%22%2C%22velocity%22%2C%22social_volume%22%2C%22emergence_flag%22%2C%22summary%22%2C%22label%22 "HTTP/2 200 OK"
+2026-01-25 10:59:41,459 [INFO] supabase_client: Saved metadata for 3 topics
+2026-01-25 10:59:41,544 [INFO] httpx: HTTP Request: GET https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/emerging_news?select=content_hash "HTTP/2 200 OK"
+2026-01-25 10:59:41,654 [INFO] httpx: HTTP Request: DELETE https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/emerging_news?content_hash=in.%2869d6ab5e08f2ef2a%2Cc68c6f708cae38ef%2C53f65aa480ec4e3c%2C3d2341f99e5ae6a9%2C90b272050f638870%2C03233778d1016f46%2C5260c56536f2a750%2C8f06c6b7644829e8%2C591398ee0cf58b48%2C7113d79c635989c5%2C35ae6897e2402fd4%2C790da08500283b93%2Ca8ad9bf0b33ec23f%2Cca1d8e77445f9ec1%2C1ab3cda347734cf0%2Cdcf7072cce9c6173%2Ccee44ca097eba438%2Caef51a67dd5f154e%2C124e19a4fb682008%2C50fb5f28d071b2cc%2C0da8b79e0ce7231f%2Cc11622efb68efcaf%2Cf5707e0f9f1e6f63%2Ce738b5e04197f7ba%2C3744f206df86c124%2C3d0960fa1367a1bb%2C2c56224afe2268ba%2Ca1b6620c80e291f4%2C2a725bdc80e96f9b%2Caf6221e4806d243d%2C3acb469c9415ae71%2C424c73b1b822e3a7%2C1558fb5666b6b1d4%2C71c8a5bdda687bd9%2C5d9cfd26a1d12c26%2C149dc351a1ccf93f%2C87b3c4c0f9d113da%2Cfe1d515c373012ae%2C947abe8ffcf45165%2C3d12aa31d48285f1%2C5c2e2e8477a94a2f%2Cfa9ae564441caf40%2C0a8d6872b3335fa8%2Ccc5b6a57f4599a13%2C39f1a8738dc49079%2C330ebfcfc4c55b2e%2C558b03aab75d3af5%2C1c561e6c2a7520bd%2C24eb4ee8a93dbb18%2C9ef7ca76b5bd5278%29 "HTTP/2 200 OK"
+2026-01-25 10:59:41,728 [INFO] httpx: HTTP Request: DELETE https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/emerging_news?content_hash=in.%2833b750e11bdefd3b%2C22c0e0bf2ea107a3%2C322a9447ea961421%2C917486ce944e2b0f%2Ca0aaed6e24932fbd%2C4c96b644ce20317b%2C9b2e2aeab29ae0d2%2Cab1d10bfaa254f2a%2C5b5e35e43897d43f%2Cf393dac6050229d5%2Cce74fc863d8d3e5b%2Cc239f58d4164d1f5%2C6f04f755e70c6d8e%2Cb35d2970fa49ef4c%2Cd9d9cfcb04936513%2C8d9f416644bb92fb%2Ce7707b1e68b0d55d%2Cfd910d498a68ee55%2Ccf12318fa8fc739d%2C8dfe6473c77409d8%2Cc12b0d20289ae186%2C7be305d59e044df4%2C40d72649dcf8ec06%2C215400faed52fb55%2C75757b920473ede6%2C1fff6bb81d27f376%2Cc2d6fb46f5d3ce4f%2C8d3e0fa636a59165%2Cdffc2a04a7843e2d%2Cd10a92d51c85c7bb%2C168601be6e36d92a%2Cb7ca1e3b4de99ee9%2Cd4ab6452209edab8%2C1c02fc76a3c613fc%2Ca1f0d1952ea01e7b%2C1e39a613210fc710%2C8b8ff891fa6ebf21%2Cca1e3fd1452af016%2C2d05f78aee503f24%2Cb53ecbc213b783a0%2Ca83c365f4660952f%2C17aeff152ecd6700%2C8de92f555c321045%2C5a8f4b1ad30e9c5b%2C49943aba6547b3e3%2C66df12408a899cf4%2C8858b3d1816ad374%2Cd9885940b31d31f0%2Caea71c06e4545309%2Cd4aa8238a473e6d5%29 "HTTP/2 200 OK"
+2026-01-25 10:59:41,731 [INFO] supabase_client: ✅ Cleared 100 old emerging articles via ID match
+2026-01-25 10:59:41,805 [INFO] httpx: HTTP Request: POST https://wdpmzrtfllmejfctftmb.supabase.co/rest/v1/emerging_news?columns=%22power_score%22%2C%22topic_id%22%2C%22source%22%2C%22title%22%2C%22saved_at%22%2C%22emergence_flag%22%2C%22content_hash%22 "HTTP/2 201 Created"
+2026-01-25 10:59:41,806 [INFO] supabase_client: ✓ Saved 45 high-signal articles to emerging_news table
+2026-01-25 10:59:41,808 [INFO] bertopic_service: ✓ Complete: 4937 docs, 3 topics, 3 emerging
+2026-01-25 10:59:41,865 [INFO] __main__: Background narrative discovery complete: 3 narratives found
